@@ -82,7 +82,7 @@ var avg=function(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.leng
 var DK={3:'serv',4:'cap',5:'sub',6:'amb',7:'con',8:'sis'},AN={3:'Servicio de habilitación',4:'Capítulo',5:'Subcapítulo',6:'Ámbito / especialidad',7:'Concepto',8:'Sistema'};
 function load(){fetch(API+'/mercado.php?a=datos',{credentials:'include'}).then(function(r){return r.json().catch(function(){return{ok:false}}).then(function(d){d.http=r.status;return d})}).then(function(d){
  if(!d.ok){$('stat').textContent=d.http===401?'Tu sesión venció. Vuelve a iniciar sesión.':(d.error||'No se pudieron cargar los datos.');return}
- D=d;SEL=D.entidades.map(function(e,i){return i});
+ D=d;D.filas.forEach(function(r){r[0]=String(r[0]);if(r[11]!=null)r[11]=String(r[11])});SEL=D.entidades.map(function(e,i){return i});
  $('sub').textContent='Portafolio HUV frente a '+D.entidades.map(function(e){return e.nombre}).join(', ')+' · vigencia 2026';
  $('chips').innerHTML='<span class="chip fixed"><i style="background:'+HUVC+'"></i>HUV (base)</span>'+D.entidades.map(function(e,i){return '<label class="chip"><input type="checkbox" data-e="'+i+'" checked><i style="background:'+COL[i%COL.length]+'"></i>'+esc(e.nombre)+'</label>'}).join('');
  buildGroups();refresh()}).catch(function(){$('stat').textContent='No se pudo conectar con el servidor.'})}
@@ -99,13 +99,14 @@ function refresh(){
   if(q&&r[0].indexOf(q)<0&&r[1].toLowerCase().indexOf(q)<0&&String(r[11]||'').indexOf(q)<0)return;
   var n=SEL.filter(function(i){return r[13][i]!=null}).length;
   var h=$('bs').value==='u'?r[15]:r[9];
+  if(!q){
   if(vis==='amb'){if(h==null||!n||(cob==='all'&&n<SEL.length))return}
   else if(vis==='huv'){if(h==null||n)return}
-  else{if(h!=null||!n||(cob==='all'&&n<SEL.length))return}
+  else{if(h!=null||!n||(cob==='all'&&n<SEL.length))return}}
   var ref=refOf(r[13]);var dif=(h!=null&&ref)?h/ref-1:null;
   R.push({r:r,h:h,ref:ref,dif:dif,n:n});
  });
- $('stat').innerHTML='<b>'+R.length.toLocaleString('es-CO')+'</b> CUPS en la selección · de '+D.filas.length.toLocaleString('es-CO')+' CUPS con tarifa en HUV o en alguna institución. Comparación nominal en pesos: revisa lo que incluye cada tarifa en el detalle de cada CUPS.';
+ $('stat').innerHTML='<b>'+R.length.toLocaleString('es-CO')+'</b> CUPS en la selección · de '+D.filas.length.toLocaleString('es-CO')+' CUPS con tarifa en HUV o en alguna institución. '+(q?(R.length?'Al buscar se muestran todos los CUPS que coinciden, estén o no en el HUV o en otras instituciones; haz clic en uno para ver el detalle.':'No hay ningún CUPS con ese código o texto en el HUV ni en las instituciones cargadas.'):'Comparación nominal en pesos: revisa lo que incluye cada tarifa en el detalle de cada CUPS.');
  PAGE=0;draw()}
 function draw(){['res','grp','reg'].forEach(function(t){$('p-'+t).hidden=t!==TAB});[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===TAB)});
  if(TAB==='res')drawRes();else if(TAB==='grp')drawGrp();else drawReg()}
@@ -175,7 +176,7 @@ function detail(c){$('ddt').textContent='CUPS '+c;$('ddb').innerHTML='<div class
 $('tabs').onclick=function(e){var t=e.target.dataset&&e.target.dataset.t;if(t){TAB=t;draw()}};
 $('chips').onchange=function(e){SEL=[].slice.call($('chips').querySelectorAll('input[data-e]')).filter(function(i){return i.checked}).map(function(i){return +i.dataset.e});if(!SEL.length){e.target.checked=true;SEL=[+e.target.dataset.e]}refresh()};
 $('agr').onchange=function(){buildGroups();refresh()};['grp','qx','tt','bs','ref','vis','cob'].forEach(function(i){$(i).onchange=refresh});
-var qt;$('q').oninput=function(){clearTimeout(qt);qt=setTimeout(refresh,250)};
+var qt;$('q').oninput=function(){clearTimeout(qt);qt=setTimeout(function(){if($('q').value.trim())TAB='reg';refresh()},250)};
 document.addEventListener('click',function(e){var t=e.target,th=t.closest&&t.closest('th');
  if(t.id==='xr')return expReg();if(t.id==='xg')return expGrp();if(t.id==='pv'){PAGE--;return drawReg()}if(t.id==='nx'){PAGE++;return drawReg()}
  if(th&&th.dataset.s){SORT={k:th.dataset.s,d:SORT.k===th.dataset.s?-SORT.d:(th.dataset.s==='cups'||th.dataset.s==='desc'?1:-1)};PAGE=0;return drawReg()}
