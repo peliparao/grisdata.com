@@ -2,39 +2,186 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#173b70">
-<title>Análisis de mercado | Hospital Universitario del Valle · GrisData</title>
+<title>Referencia de mercado | Hospital Universitario del Valle · GrisData</title>
 <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/grisdata.css">
 <script src="assets/auth.js"></script>
+<style>
+main{max-width:1320px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:end}
+.fg label{margin:0}
+select{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--inp);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.86rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--bd);border-radius:999px;padding:5px 12px 5px 8px;background:var(--card);font-size:.84rem;color:var(--thc);cursor:pointer;margin:0;font-weight:600}
+.chip input{margin:0;accent-color:var(--acc)}.chip i{width:11px;height:11px;border-radius:50%;display:inline-block}.chip.fixed{cursor:default;background:var(--hl);color:var(--acc)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}.tabs button{background:var(--card);color:var(--acc);box-shadow:none;padding:8px 18px;border-radius:999px;font-size:.9rem}.tabs button.on{background:var(--acc);color:var(--on)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}
+.kpi{border:1px solid var(--bd);border-top:4px solid var(--acc);border-radius:14px;padding:12px 14px;background:var(--card);box-shadow:var(--sh)}.kpi.w{border-top-color:#d97706}.kpi.c{border-top-color:var(--acc2)}
+.kpi .v{font-size:1.65rem}.kpi .k{display:block}
+.up{color:#b45309}.dn{color:var(--ok)}.eq{color:var(--thc)}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cg svg{width:100%;height:auto;display:block}.cg h3{margin:0 0 6px;color:var(--acc);font-size:.95rem}
+.note2{background:var(--hl);border:1px solid var(--bd);border-radius:12px;padding:9px 12px;font-size:.8rem;color:var(--thc);margin:10px 0 0}
+table.t th{cursor:pointer;user-select:none;position:sticky;top:0}table.t th.l{text-align:left}table.t td.d{white-space:normal;min-width:240px;max-width:420px}
+table.t tr.r{cursor:pointer}.pill{display:inline-block;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--bd);color:var(--thc);margin-left:4px}
+.df2{display:block;font-size:.72rem;font-weight:700}
+.hm{border-radius:6px;padding:2px 7px;display:inline-block;min-width:54px;text-align:center;font-weight:700}
+.pg2{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:.84rem;color:var(--thc)}.pg2 button{padding:6px 14px;box-shadow:none}
+.ex{background:var(--card);color:var(--acc);box-shadow:none;padding:7px 14px}
+dialog{border:1px solid var(--bd);border-radius:16px;padding:0;max-width:min(980px,94vw);width:100%;background:var(--card);color:var(--fg);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,40,.55)}.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--bd)}.dh h3{margin:0;color:var(--acc)}.db{padding:16px 18px;max-height:76vh;overflow:auto}
+.eb{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:10px}.eb h4{margin:0 0 6px;color:var(--acc)}.vr{border-top:1px dashed var(--bd);padding:7px 0;font-size:.86rem}.vr:first-of-type{border-top:0}
+.vr .p{font-weight:800;font-size:1.05rem}.vr small{color:var(--mut)}.vr details{margin-top:4px}.vr pre{white-space:pre-wrap;font:inherit;font-size:.8rem;color:var(--thc);margin:4px 0 0}
+.cmp{display:flex;gap:8px;flex-wrap:wrap}.cmp span{border:1px solid var(--bd);border-radius:10px;padding:4px 9px;background:var(--th);font-size:.8rem}
+.empty{color:var(--mut);padding:18px;text-align:center}
+@media(max-width:860px){.cg{grid-template-columns:1fr}}
+</style>
 </head>
 <body class="gd-lock"><main>
 <div class="topbar"><a class="logo" href="proyectos.html" title="Proyectos HUV"><img src="assets/grisdata.png" alt="GrisData"></a>
 <div class="user" id="gd-user" hidden><a class="lnk" href="proyectos.html">← Proyectos</a><span class="av" id="gd-av"></span><span id="gd-un"></span><button type="button" id="gd-out" class="ghost">Salir</button></div></div>
-<header class="hd"><div class="hl"><img src="assets/huv.png" alt="Hospital Universitario del Valle Evaristo García E.S.E. · 70 años · Acreditación en salud"></div><h1>Análisis de mercado</h1><p class="sb">Proyecto en desarrollo</p>
-<span class="badge b-wip" style="display:inline-block;margin-top:12px">En desarrollo</span></header>
-<section class="card" style="text-align:center"><div class="scene"><svg viewBox="0 0 700 290" role="img" aria-label="Dos robots con casco blanco y llaves de mecánica construyendo el proyecto"><defs><symbol id="rb" viewBox="0 0 160 200"><line x1="80" y1="30" x2="80" y2="14" stroke="#267e78" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="10" r="6" fill="#f97316"/>
-<path d="M34 64a46 46 0 0 1 92 0z" fill="#fff" stroke="#173b70" stroke-width="4"/><path d="M72 20v44M88 20v44" stroke="#173b70" stroke-width="3" opacity=".3"/>
-<rect x="26" y="62" width="108" height="11" rx="5.5" fill="#fff" stroke="#173b70" stroke-width="4"/>
-<rect x="38" y="74" width="84" height="56" rx="14" fill="#dbe6f5" stroke="#173b70" stroke-width="4"/>
-<circle cx="62" cy="98" r="9" fill="#173b70"/><circle cx="98" cy="98" r="9" fill="#173b70"/><circle cx="65" cy="95" r="3" fill="#fff"/><circle cx="101" cy="95" r="3" fill="#fff"/><rect x="68" y="114" width="24" height="5" rx="2.5" fill="#173b70"/>
-<rect x="46" y="134" width="68" height="50" rx="12" fill="#173b70"/><circle cx="80" cy="159" r="10" fill="#267e78"/><path d="M75 159h10M80 154v10" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
-<rect x="56" y="184" width="16" height="14" rx="4" fill="#173b70"/><rect x="88" y="184" width="16" height="14" rx="4" fill="#173b70"/>
-<rect x="24" y="138" width="14" height="38" rx="7" fill="#9aa8bc" stroke="#173b70" stroke-width="3"/><rect x="122" y="138" width="14" height="38" rx="7" fill="#9aa8bc" stroke="#173b70" stroke-width="3"/></symbol>
-<symbol id="wr" viewBox="0 0 30 110"><path d="M15 104V40" stroke="#173b70" stroke-width="13" stroke-linecap="round"/><path d="M15 104V40" stroke="#c7d2e3" stroke-width="7" stroke-linecap="round"/><circle cx="15" cy="26" r="17" fill="#c7d2e3" stroke="#173b70" stroke-width="4"/><rect x="9" y="2" width="12" height="20" fill="#eaf0f8"/></symbol>
-<symbol id="gr" viewBox="-40 -40 80 80"><circle r="26" fill="none" stroke="#267e78" stroke-width="12" stroke-dasharray="8.2 8.2"/><circle r="22" fill="#eaf0f8" stroke="#267e78" stroke-width="6"/><circle r="7" fill="#267e78"/></symbol>
-<pattern id="st" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="28" fill="#f97316"/><rect x="14" width="14" height="28" fill="#fff"/></pattern></defs>
-<ellipse cx="350" cy="252" rx="300" ry="10" fill="#173b70" opacity=".08"/>
-<g class="gear"><use href="#gr" x="310" y="40" width="80" height="80"/></g><g class="gear r"><use href="#gr" x="338" y="118" width="56" height="56"/></g>
-<g class="bob"><use href="#rb" x="130" y="46" width="160" height="200"/><g transform="translate(167 196) rotate(-38)"><use href="#wr" x="-15" y="-104" width="30" height="110"/></g></g>
-<g class="bob d"><g transform="translate(570 46) scale(-1 1)"><use href="#rb" width="160" height="200"/></g><g transform="translate(533 196) rotate(38)"><use href="#wr" x="-15" y="-104" width="30" height="110"/></g></g>
-<rect x="60" y="262" width="580" height="18" rx="9" fill="url(#st)" stroke="#173b70" stroke-width="2"/></svg></div>
-<h2 style="justify-content:center;margin:18px 0 6px">Estamos construyendo este proyecto</h2>
-<p class="msg" style="max-width:560px;margin:0 auto">Muy pronto podrás consultar aquí el análisis de costos y de portafolio del Hospital.</p>
-<div class="mods" style="text-align:left"><div class="box"><h3>Costos reales vs. valores reconocidos</h3><p class="msg">Relación entre el costo real de la prestación de los servicios médicos y los valores que se facturan o se reconocen dentro del Hospital.</p></div>
-<div class="box"><h3>Portafolio frente al mercado</h3><p class="msg">Revisión del portafolio de servicios del HUV frente a dos referentes de mercado de igual nivel de complejidad.</p></div></div>
-<p style="margin-top:20px"><a class="lnk" href="proyectos.html">← Volver a proyectos</a></p></section>
+<header class="hd"><div class="hl"><img src="assets/huv.png" alt="Hospital Universitario del Valle Evaristo García E.S.E. · 70 años · Acreditación en salud"></div>
+<h1>Referencia de mercado</h1><p class="sb" id="sub">Portafolio HUV frente a otras instituciones</p>
+<p class="desc">Compara la tarifa HUV de cada CUPS con la de otras instituciones, registro a registro o por grupos (servicio de habilitación, capítulo, subcapítulo, ámbito/especialidad).</p></header>
+
+<section class="card"><h2><span class="n">1</span>Qué quiero comparar</h2>
+<div class="msg" style="margin-bottom:6px">Instituciones frente a las que se compara el HUV</div><div class="chips" id="chips"></div>
+<div class="fg" style="margin-top:14px">
+<label>Agrupar por<select id="agr"><option value="3">Servicio de habilitación</option><option value="4">Capítulo</option><option value="5">Subcapítulo</option><option value="6">Ámbito / especialidad</option><option value="7">Concepto</option><option value="8">Sistema</option></select></label>
+<label>Grupo<select id="grp"></select></label>
+<label>Tipo de procedimiento<select id="qx"><option value="">Todos</option><option value="1">Quirúrgicos</option><option value="0">No quirúrgicos</option></select></label>
+<label>Base de tarifa HUV<select id="bs"><option value="h">Tarifa HUV vigente</option><option value="u">Tarifa UVB</option></select></label>
+<label>Tipo de tarifa HUV<select id="tt"><option value="">Todas</option><option value="0">SOAT</option><option value="1">Propia</option></select></label>
+<label>Referencia de mercado<select id="ref"><option value="med">Mediana de las instituciones</option><option value="avg">Promedio</option><option value="min">La más baja</option><option value="max">La más alta</option></select></label>
+<label>Mostrar<select id="vis"><option value="amb">Comparables</option><option value="huv">Solo en HUV</option><option value="mkt">Solo en el mercado</option></select></label>
+<label>Cobertura mínima<select id="cob"><option value="1">Al menos 1 institución</option><option value="all">Todas las seleccionadas</option></select></label>
+<label>Buscar<input id="q" type="text" placeholder="CUPS o descripción" autocomplete="off"></label></div>
+<div class="note2" id="stat">Cargando…</div></section>
+
+<div class="tabs" id="tabs"><button type="button" data-t="res" class="on">Resumen</button><button type="button" data-t="grp">Por grupo</button><button type="button" data-t="reg">Registro a registro</button></div>
+
+<section id="p-res"></section>
+<section id="p-grp" hidden></section>
+<section id="p-reg" hidden></section>
+
+<dialog id="dd"><div class="dh"><h3 id="ddt">Detalle</h3><button type="button" class="ghost" id="ddx">✕</button></div><div class="db" id="ddb"></div></dialog>
 <footer class="ft"><p>© 2026 GrisData. Todos los derechos reservados.</p><p>Diseño de Ing. Diego Campos · GrisData</p></footer>
-</main><script>GD.guard('mercado');</script></body></html>
+</main>
+<script>
+var API=(window.GD_API||'https://api.grisdata.com/huv').replace(/\/$/,'');
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var money=function(v){return v==null?'—':'$'+Math.round(v).toLocaleString('es-CO')};
+var pct=function(v,d){return (v>0?'+':'')+(v*100).toLocaleString('es-CO',{maximumFractionDigits:d==null?0:d})+'%'};
+var COL=['#267e78','#d97706','#7c5cbf','#be185d','#0e7490','#65a30d'],HUVC='#173b70';
+var D=null,SEL=[],R=[],TAB='res',SORT={k:'dif',d:-1},PAGE=0,PER=50,MING=3,GSORT={k:'dif',d:-1};
+var med=function(a){if(!a.length)return null;a=a.slice().sort(function(x,y){return x-y});var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+var avg=function(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null};
+var DK={3:'serv',4:'cap',5:'sub',6:'amb',7:'con',8:'sis'},AN={3:'Servicio de habilitación',4:'Capítulo',5:'Subcapítulo',6:'Ámbito / especialidad',7:'Concepto',8:'Sistema'};
+function load(){fetch(API+'/mercado.php?a=datos',{credentials:'include'}).then(function(r){return r.json().catch(function(){return{ok:false}}).then(function(d){d.http=r.status;return d})}).then(function(d){
+ if(!d.ok){$('stat').textContent=d.http===401?'Tu sesión venció. Vuelve a iniciar sesión.':(d.error||'No se pudieron cargar los datos.');return}
+ D=d;SEL=D.entidades.map(function(e,i){return i});
+ $('sub').textContent='Portafolio HUV frente a '+D.entidades.map(function(e){return e.nombre}).join(', ')+' · vigencia 2026';
+ $('chips').innerHTML='<span class="chip fixed"><i style="background:'+HUVC+'"></i>HUV (base)</span>'+D.entidades.map(function(e,i){return '<label class="chip"><input type="checkbox" data-e="'+i+'" checked><i style="background:'+COL[i%COL.length]+'"></i>'+esc(e.nombre)+'</label>'}).join('');
+ buildGroups();refresh()}).catch(function(){$('stat').textContent='No se pudo conectar con el servidor.'})}
+function buildGroups(){var k=+$('agr').value,cnt={};D.filas.forEach(function(r){cnt[r[k]]=(cnt[r[k]]||0)+1});
+ var ks=Object.keys(cnt).sort(function(a,b){return D.dic[DK[k]][a].localeCompare(D.dic[DK[k]][b],'es')});
+ $('grp').innerHTML='<option value="">Todos los grupos</option>'+ks.map(function(i){return '<option value="'+i+'">'+esc(D.dic[DK[k]][i])+' ('+cnt[i]+')</option>'}).join('')}
+function refOf(p){var v=SEL.map(function(i){return p[i]}).filter(function(x){return x!=null});if(!v.length)return null;var m=$('ref').value;return m==='avg'?avg(v):m==='min'?Math.min.apply(0,v):m==='max'?Math.max.apply(0,v):med(v)}
+function refresh(){
+ var k=+$('agr').value,g=$('grp').value,qx=$('qx').value,tt=$('tt').value,vis=$('vis').value,cob=$('cob').value,q=$('q').value.trim().toLowerCase();
+ R=[];
+ D.filas.forEach(function(r){
+  if(g!==''&&r[k]!=+g)return;if(qx!==''&&r[2]!=+qx)return;
+  if(tt!==''&&(r[10]==null||r[10]!=+tt))return;
+  if(q&&r[0].indexOf(q)<0&&r[1].toLowerCase().indexOf(q)<0&&String(r[11]||'').indexOf(q)<0)return;
+  var n=SEL.filter(function(i){return r[13][i]!=null}).length;
+  var h=$('bs').value==='u'?r[15]:r[9];
+  if(vis==='amb'){if(h==null||!n||(cob==='all'&&n<SEL.length))return}
+  else if(vis==='huv'){if(h==null||n)return}
+  else{if(h!=null||!n||(cob==='all'&&n<SEL.length))return}
+  var ref=refOf(r[13]);var dif=(h!=null&&ref)?h/ref-1:null;
+  R.push({r:r,h:h,ref:ref,dif:dif,n:n});
+ });
+ $('stat').innerHTML='<b>'+R.length.toLocaleString('es-CO')+'</b> CUPS en la selección · de '+D.filas.length.toLocaleString('es-CO')+' CUPS con tarifa en HUV o en alguna institución. Comparación nominal en pesos: revisa lo que incluye cada tarifa en el detalle de cada CUPS.';
+ PAGE=0;draw()}
+function draw(){['res','grp','reg'].forEach(function(t){$('p-'+t).hidden=t!==TAB});[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===TAB)});
+ if(TAB==='res')drawRes();else if(TAB==='grp')drawGrp();else drawReg()}
+function cls(d){return d==null?'eq':d>.1?'up':d<-.1?'dn':'eq'}
+function heat(d){if(d==null)return '';var a=Math.min(Math.abs(d),1.5)/1.5*.38+.04;return d>0?'background:rgba(217,119,6,'+a+')':'background:rgba(38,126,120,'+a+')'}
+function bars(items,o){o=o||{};var rh=26,W=o.W||560,L=o.L||170,Rg=60,H=items.length*rh+30;if(!items.length)return '<div class="empty">Sin datos para graficar.</div>';
+ var lo=Math.min(0,Math.min.apply(0,items.map(function(i){return i.v}))),hi=Math.max(0,Math.max.apply(0,items.map(function(i){return i.v})));if(hi-lo<.2){hi+=.1;lo-=.1}
+ var x=function(v){return L+(v-lo)/(hi-lo)*(W-L-Rg)},z=x(0),s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.t||'')+'">';
+ items.forEach(function(it,i){var y=10+i*rh,x1=x(Math.min(0,it.v)),w=Math.abs(x(it.v)-z);
+  s+='<text x="'+(L-8)+'" y="'+(y+15)+'" text-anchor="end" font-size="11.5" fill="var(--thc)">'+esc(it.l.length>(o.W>700?52:30)?it.l.slice(0,(o.W>700?51:29))+'…':it.l)+'</text><rect x="'+x1+'" y="'+(y+3)+'" width="'+Math.max(w,1.5)+'" height="'+(rh-9)+'" rx="4" fill="'+(it.c||(it.v>0?'#d97706':'#267e78'))+'"/>'
+   +'<text x="'+((it.v>=0?x(it.v):z)+6)+'" y="'+(y+15)+'" text-anchor="start" font-size="11.5" font-weight="700" fill="var(--fg)">'+pct(it.v)+'</text>'});
+ return s+'<line x1="'+z+'" x2="'+z+'" y1="4" y2="'+(H-14)+'" stroke="var(--thc)" stroke-width="1.2"/><text x="'+z+'" y="'+(H-2)+'" text-anchor="middle" font-size="10.5" fill="var(--mut)">igual al mercado</text></svg>'}
+function hist(vals){var B=[[-9,-.5,'< −50%'],[-.5,-.25,'−50 a −25'],[-.25,-.1,'−25 a −10'],[-.1,.1,'±10%'],[.1,.25,'+10 a +25'],[.25,.5,'+25 a +50'],[.5,1,'+50 a +100'],[1,99,'> +100%']],c=B.map(function(){return 0});
+ vals.forEach(function(v){for(var i=0;i<B.length;i++)if(v>=B[i][0]&&v<B[i][1]){c[i]++;break}});var mx=Math.max.apply(0,c)||1,W=700,H=230,bw=W/B.length,s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Distribución de diferencias">';
+ B.forEach(function(b,i){var h=c[i]/mx*150,xx=i*bw+10;s+='<rect x="'+xx+'" y="'+(180-h)+'" width="'+(bw-20)+'" height="'+h+'" rx="4" fill="'+(b[1]<=-.1?'#267e78':b[0]>=.1?'#d97706':'#8aa0b8')+'"/><text x="'+(xx+(bw-20)/2)+'" y="'+(172-h)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">'+c[i].toLocaleString('es-CO')+'</text><text x="'+(xx+(bw-20)/2)+'" y="200" text-anchor="middle" font-size="10.5" fill="var(--thc)">'+b[2]+'</text>'});
+ return s+'<text x="350" y="222" text-anchor="middle" font-size="10.5" fill="var(--mut)">HUV frente a la referencia de mercado (nº de CUPS)</text></svg>'}
+function grpStats(k){var m={};R.forEach(function(x){if(x.dif==null)return;var key=x.r[k];(m[key]=m[key]||[]).push(x)});
+ return Object.keys(m).map(function(key){var a=m[key],pe=SEL.map(function(i){var v=a.filter(function(x){return x.r[13][i]!=null&&x.h}).map(function(x){return x.h/x.r[13][i]-1});return{n:v.length,d:med(v)}});
+  return{key:key,l:D.dic[DK[k]][key],n:a.length,dif:med(a.map(function(x){return x.dif})),mas:a.filter(function(x){return x.dif>.1}).length,menos:a.filter(function(x){return x.dif<-.1}).length,pe:pe}})}
+function drawRes(){var c=R.filter(function(x){return x.dif!=null}),k=+$('agr').value,P=$('p-res');
+ if($('vis').value!=='amb'){P.innerHTML='<section class="card"><div class="empty">En esta vista no hay comparación de precios. Cambia «Mostrar» a <b>Comparables</b> para ver los indicadores; la lista está en «Registro a registro».</div></section>';return}
+ if(!c.length){P.innerHTML='<section class="card"><div class="empty">No hay CUPS comparables con estos filtros.</div></section>';return}
+ var d=c.map(function(x){return x.dif}),md=med(d),mas=c.filter(function(x){return x.dif>.1}).length,menos=c.filter(function(x){return x.dif<-.1}).length,sH=c.reduce(function(s,x){return s+x.h},0),sR=c.reduce(function(s,x){return s+x.ref},0);
+ var pe=SEL.map(function(i){var v=c.filter(function(x){return x.r[13][i]!=null}).map(function(x){return x.h/x.r[13][i]-1});return{l:D.entidades[i].nombre+' ('+v.length.toLocaleString('es-CO')+')',v:med(v)||0,c:COL[i%COL.length]}});
+ var gs=grpStats(k).filter(function(g){return g.n>=MING}).sort(function(a,b){return b.dif-a.dif}),t1=gs.slice(0,8),top=t1.concat(gs.slice(-8).filter(function(g){return t1.indexOf(g)<0}));
+ P.innerHTML='<div class="kpis"><div class="kpi"><span class="k">CUPS comparables</span><div class="v">'+c.length.toLocaleString('es-CO')+'</div><span class="k">HUV y al menos 1 institución</span></div>'
+  +'<div class="kpi w"><span class="k">HUV frente a la referencia (mediana)</span><div class="v '+cls(md)+'">'+pct(md)+'</div><span class="k">'+(md>0?'HUV por encima del mercado':md<0?'HUV por debajo del mercado':'Igual')+'</span></div>'
+  +'<div class="kpi w"><span class="k">HUV más caro (&gt; +10%)</span><div class="v up">'+Math.round(mas/c.length*100)+'%</div><span class="k">'+mas.toLocaleString('es-CO')+' CUPS</span></div>'
+  +'<div class="kpi c"><span class="k">HUV más barato (&lt; −10%)</span><div class="v dn">'+Math.round(menos/c.length*100)+'%</div><span class="k">'+menos.toLocaleString('es-CO')+' CUPS</span></div>'
+  +'<div class="kpi"><span class="k">Dentro de ±10%</span><div class="v eq">'+Math.round((c.length-mas-menos)/c.length*100)+'%</div><span class="k">'+(c.length-mas-menos).toLocaleString('es-CO')+' CUPS</span></div>'
+  +'<div class="kpi"><span class="k">Suma HUV vs. referencia</span><div class="v '+cls(sH/sR-1)+'">'+pct(sH/sR-1)+'</div><span class="k">una unidad de cada CUPS</span></div></div>'
+  +'<div class="cg"><section class="card"><h3>Mediana de la diferencia por institución</h3>'+bars(pe,{t:'Diferencia por institución'})+'<p class="msg">Positivo: el HUV cobra más que esa institución.</p></section>'
+  +'<section class="card"><h3>Distribución de las diferencias</h3>'+hist(d)+'</section>'
+  +'<section class="card" style="grid-column:1/-1"><h3>'+esc(AN[k])+' donde el HUV está más lejos del mercado <span class="msg">(mín. '+MING+' CUPS por grupo)</span></h3>'+bars(top.map(function(g){return{l:g.l,v:g.dif}}),{L:330,W:1120,t:'Grupos'})+'</section></div>'}
+function drawGrp(){var k=+$('agr').value,P=$('p-grp');
+ if($('vis').value!=='amb'){P.innerHTML='<section class="card"><div class="empty">Cambia «Mostrar» a <b>Comparables</b> para ver la comparación por grupo.</div></section>';return}
+ var gs=grpStats(k).filter(function(g){return g.n>=MING}),key=GSORT.k;gs.sort(function(a,b){var x=key==='l'?a.l.localeCompare(b.l,'es'):key==='n'?a.n-b.n:key.charAt(0)==='e'?(a.pe[+key.slice(1)].d||0)-(b.pe[+key.slice(1)].d||0):a.dif-b.dif;return x*GSORT.d});
+ var th=function(k2,t,l){return '<th data-g="'+k2+'" class="'+(l?'l':'')+'">'+t+(GSORT.k===k2?(GSORT.d>0?' ▲':' ▼'):'')+'</th>'};
+ P.innerHTML='<section class="card"><div class="hrow"><h2>Comparación por '+esc(AN[k].toLowerCase())+'</h2><div><label style="display:inline-block;margin-right:8px">Mín. CUPS por grupo <select id="ming" style="width:auto;display:inline-block">'+[1,3,5,10,20].map(function(n){return '<option'+(n===MING?' selected':'')+'>'+n+'</option>'}).join('')+'</select></label><button type="button" class="ex" id="xg">⬇ Exportar CSV</button></div></div>'
+  +'<p class="msg">Cada celda es la <b>mediana</b> de la diferencia HUV / institución en los CUPS que ambos ofrecen (positivo: HUV más caro). Haz clic en un grupo para ver sus registros.</p>'
+  +'<div class="sc"><table class="t"><thead><tr>'+th('l','Grupo',1)+th('n','CUPS')+th('dif','HUV vs. referencia')+SEL.map(function(i,j){return th('e'+j,esc(D.entidades[i].nombre))}).join('')+'<th>Más caro</th><th>Más barato</th></tr></thead><tbody>'
+  +(gs.length?gs.map(function(g){return '<tr class="r" data-k="'+g.key+'"><td class="l d">'+esc(g.l)+'</td><td>'+g.n+'</td><td><span class="hm" style="'+heat(g.dif)+'">'+pct(g.dif)+'</span></td>'+g.pe.map(function(p){return '<td>'+(p.d==null?'—':'<span class="hm" style="'+heat(p.d)+'">'+pct(p.d)+'</span><span class="df2 eq">n='+p.n+'</span>')+'</td>'}).join('')+'<td class="up">'+g.mas+'</td><td class="dn">'+g.menos+'</td></tr>'}).join(''):'<tr><td colspan="9" class="empty">Sin grupos con suficientes CUPS comparables.</td></tr>')+'</tbody></table></div></section>'}
+function sortKey(x,k){return k==='cups'?x.r[0]:k==='desc'?x.r[1]:k==='h'?x.h:k==='ref'?x.ref:k==='dif'?x.dif:k.charAt(0)==='e'?x.r[13][+k.slice(1)]:x.r[0]}
+function drawReg(){var P=$('p-reg'),a=R.slice();a.sort(function(x,y){var p=sortKey(x,SORT.k),q=sortKey(y,SORT.k);if(p==null&&q==null)return 0;if(p==null)return 1;if(q==null)return -1;return (typeof p==='string'?p.localeCompare(q,'es'):p-q)*SORT.d});
+ var pages=Math.max(1,Math.ceil(a.length/PER));if(PAGE>=pages)PAGE=pages-1;var s=a.slice(PAGE*PER,PAGE*PER+PER);
+ var th=function(k,t,l){return '<th data-s="'+k+'" class="'+(l?'l':'')+'">'+t+(SORT.k===k?(SORT.d>0?' ▲':' ▼'):'')+'</th>'};
+ P.innerHTML='<section class="card"><div class="hrow"><h2>Registro a registro</h2><button type="button" class="ex" id="xr">⬇ Exportar CSV ('+R.length.toLocaleString('es-CO')+')</button></div><div class="sc"><table class="t"><thead><tr>'+th('cups','CUPS',1)+th('desc','Descripción',1)+th('h','HUV')+SEL.map(function(i){return th('e'+i,esc(D.entidades[i].nombre))}).join('')+th('ref','Referencia')+th('dif','HUV vs. ref.')+'</tr></thead><tbody>'
+  +(s.length?s.map(function(x){var r=x.r;return '<tr class="r" data-c="'+r[0]+'"><td class="l">'+r[0]+'</td><td class="l d">'+esc(r[1])+(r[12]>1?'<span class="pill">'+r[12]+' códigos HUV</span>':'')+'</td><td>'+money(x.h)+(r[10]!=null?'<span class="pill">'+(r[10]?'Propia':'SOAT')+'</span>':'')+'</td>'
+   +SEL.map(function(i){var p=r[13][i],df=(p&&x.h)?x.h/p-1:null;return '<td>'+(p==null?'—':money(p)+(r[14][i]>1?'<span class="pill" title="Variantes de la institución">×'+r[14][i]+'</span>':'')+(df!=null?'<span class="df2 '+cls(df)+'">'+pct(df)+'</span>':''))+'</td>'}).join('')
+   +'<td>'+money(x.ref)+'</td><td>'+(x.dif==null?'—':'<span class="hm" style="'+heat(x.dif)+'">'+pct(x.dif)+'</span>')+'</td></tr>'}).join(''):'<tr><td colspan="'+(5+SEL.length)+'" class="empty">Sin registros con estos filtros.</td></tr>')
+  +'</tbody></table></div><div class="pg2"><button type="button" id="pv"'+(PAGE?'':' disabled')+'>‹ Anterior</button><span>Página '+(PAGE+1)+' de '+pages+'</span><button type="button" id="nx"'+(PAGE<pages-1?'':' disabled')+'>Siguiente ›</button></div></section>'}
+function csv(rows,name){var t='﻿'+rows.map(function(r){return r.map(function(c){c=c==null?'':String(c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')}).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+var dc=function(v){return v==null?'':String(Math.round(v*1000)/1000).replace('.',',')};
+function expReg(){var h=['CUPS','Descripción','Servicio de habilitación','Capítulo','Subcapítulo','Ámbito/especialidad','Concepto','Tarifa HUV','Tipo tarifa HUV'].concat(SEL.map(function(i){return D.entidades[i].nombre}),['Referencia','HUV vs. referencia (%)']);
+ csv([h].concat(R.map(function(x){var r=x.r;return [r[0],r[1],D.dic.serv[r[3]],D.dic.cap[r[4]],D.dic.sub[r[5]],D.dic.amb[r[6]],D.dic.con[r[7]],x.h==null?'':Math.round(x.h),r[10]==null?'':(r[10]?'Propia':'SOAT')].concat(SEL.map(function(i){return r[13][i]==null?'':Math.round(r[13][i])}),[x.ref==null?'':Math.round(x.ref),x.dif==null?'':dc(x.dif*100)])})),'referencia_mercado_registros.csv')}
+function expGrp(){var k=+$('agr').value,h=[AN[k],'CUPS comparables','HUV vs. referencia (%)'].concat(SEL.map(function(i){return 'vs. '+D.entidades[i].nombre+' (%)'}),['CUPS HUV más caro','CUPS HUV más barato']);
+ csv([h].concat(grpStats(k).filter(function(g){return g.n>=MING}).sort(function(a,b){return b.dif-a.dif}).map(function(g){return [g.l,g.n,dc(g.dif*100)].concat(g.pe.map(function(p){return p.d==null?'':dc(p.d*100)}),[g.mas,g.menos])})),'referencia_mercado_grupos.csv')}
+function detail(c){$('ddt').textContent='CUPS '+c;$('ddb').innerHTML='<div class="empty">Cargando…</div>';$('dd').showModal();
+ fetch(API+'/mercado.php?a=detalle&c='+encodeURIComponent(c),{credentials:'include'}).then(function(r){return r.json()}).then(function(d){
+  if(!d.ok){$('ddb').textContent=d.error||'No se pudo cargar.';return}
+  var n=d.norma,h='<p style="margin:0 0 8px"><b>'+esc(n?n.descripcion:(d.huv[0]&&d.huv[0].descripcion)||'')+'</b></p>'+(n?'<div class="cmp"><span>Servicio: '+esc(n.servicio_habilitacion)+'</span><span>Capítulo: '+esc(n.capitulo)+'</span><span>Subcapítulo: '+esc(n.subcapitulo)+'</span><span>Ámbito/espec.: '+esc(n.amb_espec)+'</span></div>':'');
+  h+='<div class="eb" style="margin-top:12px;border-color:'+HUVC+'"><h4>Hospital Universitario del Valle</h4>'+(d.huv.length?d.huv.map(function(x){return '<div class="vr"><span class="p">'+money(+x.tarifa_huv)+'</span> <span class="pill">'+esc(x.tipo_tarifa==='PROPIA'?'Propia':'SOAT'+(x.tipo_factor?' · '+x.tipo_factor:''))+'</span> <small>Código HUV '+esc(x.cups_huv)+' · '+esc(x.sede||'')+(x.tarifa_uvb?' · UVB '+money(+x.tarifa_uvb):'')+'</small><br><small>'+esc(x.descripcion)+'</small></div>'}).join(''):'<div class="msg">El HUV no tiene este CUPS en su portafolio.</div>')+'</div>';
+  d.entidades.forEach(function(e,i){h+='<div class="eb" style="border-color:'+COL[i%COL.length]+'"><h4>'+esc(e.nombre)+'</h4>'+(e.filas.length?e.filas.map(function(f){var x=f.extra||{},comp=x.cirujano!=null?'<div class="cmp">'+['uvr:UVR','cirujano:Cirujano','anestesiologo:Anestesiólogo','ayudante:Ayudante','sala:Sala','material:Material','recuperacion:Recuperación'].filter(function(p){return x[p.split(':')[0]]!=null}).map(function(p){var v=x[p.split(':')[0]];return '<span>'+p.split(':')[1]+': '+(p.indexOf('uvr')===0?v:money(v))+'</span>'}).join('')+'</div>':'';
+   return '<div class="vr"><span class="p">'+money(f.tarifa)+'</span> <small>Código '+esc(f.cod)+(f.ambito?' · ámbito '+esc(f.ambito):'')+(x.tipo_tarifa?' · '+esc(x.tipo_tarifa):'')+(x.factor?' · '+x.factor+' '+esc(x.unidad||f.unidad||''):'')+'</small><br><small>'+esc(f.desc)+'</small>'+comp
+    +[['Incluye',f.incluye],['Excluye',f.excluye],['Observaciones',f.obs]].filter(function(p){return p[1]}).map(function(p){return '<details><summary>'+p[0]+'</summary><pre>'+esc(p[1])+'</pre></details>'}).join('')+'</div>'}).join(''):'<div class="msg">No ofrece este CUPS en su portafolio.</div>')+'</div>'});
+  $('ddb').innerHTML=h}).catch(function(){$('ddb').textContent='No se pudo conectar.'})}
+$('tabs').onclick=function(e){var t=e.target.dataset&&e.target.dataset.t;if(t){TAB=t;draw()}};
+$('chips').onchange=function(e){SEL=[].slice.call($('chips').querySelectorAll('input[data-e]')).filter(function(i){return i.checked}).map(function(i){return +i.dataset.e});if(!SEL.length){e.target.checked=true;SEL=[+e.target.dataset.e]}refresh()};
+$('agr').onchange=function(){buildGroups();refresh()};['grp','qx','tt','bs','ref','vis','cob'].forEach(function(i){$(i).onchange=refresh});
+var qt;$('q').oninput=function(){clearTimeout(qt);qt=setTimeout(refresh,250)};
+document.addEventListener('click',function(e){var t=e.target,th=t.closest&&t.closest('th');
+ if(t.id==='xr')return expReg();if(t.id==='xg')return expGrp();if(t.id==='pv'){PAGE--;return drawReg()}if(t.id==='nx'){PAGE++;return drawReg()}
+ if(th&&th.dataset.s){SORT={k:th.dataset.s,d:SORT.k===th.dataset.s?-SORT.d:(th.dataset.s==='cups'||th.dataset.s==='desc'?1:-1)};PAGE=0;return drawReg()}
+ if(th&&th.dataset.g){GSORT={k:th.dataset.g,d:GSORT.k===th.dataset.g?-GSORT.d:(th.dataset.g==='l'?1:-1)};return drawGrp()}
+ var tr=t.closest&&t.closest('tr.r');if(tr){if(tr.dataset.c)return detail(tr.dataset.c);if(tr.dataset.k!=null){$('grp').value=tr.dataset.k;TAB='reg';refresh()}}});
+document.addEventListener('change',function(e){if(e.target.id==='ming'){MING=+e.target.value;drawGrp()}});
+$('ddx').onclick=function(){$('dd').close()};$('dd').addEventListener('click',function(e){if(e.target===$('dd'))$('dd').close()});
+GD.guard('mercado');load();
+</script></body></html>
