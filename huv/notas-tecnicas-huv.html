@@ -29,11 +29,11 @@
 <h3 style="margin-top:14px">EPS de la nota técnica y frecuencias</h3>
 <div class="grid">
 <div><label>EPS a la que va dirigida la nota</label><input type="text" id="eN" list="eL" placeholder="Escribe o elige la EPS" autocomplete="off"><datalist id="eL"></datalist></div>
-<div><label>Régimen</label><select id="eR"><option value="">—</option><option value="CONTRIBUTIVO">Contributivo</option><option value="SUBSIDIADO">Subsidiado</option></select></div>
+<div><label>Régimen</label><select id="eR"><option value="">—</option><option value="CONTRIBUTIVO">Contributivo</option><option value="SUBSIDIADO">Subsidiado</option><option value="AMBOS">Ambos (contributivo + subsidiado)</option><option value="ESPECIAL">Especial</option></select></div>
 <div><label>Sede</label><input type="text" id="eS" list="eSL" placeholder="Ej. CARTAGO" autocomplete="off"><datalist id="eSL"></datalist></div>
 <div><label>Frecuencias tomadas de</label><select id="cvS"><option value="">Automático: la misma EPS, sede y régimen</option></select></div>
 <div><label>Población base de las frecuencias</label><input type="number" id="pB" placeholder="La de la base"></div>
-</div><div class="msg" id="mCV"></div><div class="msg" style="margin-top:10px">Las frecuencias salen de la producción 2025 de esa EPS en la base. Si prefieres, carga un archivo:</div><div class="msg" id="hW">Archivo exportado de la base de datos (.csv o .xlsx) con los códigos propios del HUV y su código de norma.</div><input type="file" id="fW" accept=".csv,.xlsx,.xls"><div class="msg" id="mW"></div></div>
+</div><div class="msg" id="mCV"></div><div class="msg" style="margin-top:10px">Las frecuencias salen de la producción 2025 de esa entidad, ya calculadas en la base. Si prefieres, carga un archivo:</div><div class="msg" id="hW">Archivo exportado de la base de datos (.csv o .xlsx) con los códigos propios del HUV y su código de norma.</div><input type="file" id="fW" accept=".csv,.xlsx,.xls"><div class="msg" id="mW"></div></div>
 </div></div>
 <div class="card" id="cAl" hidden><h2><span class="n">2</span>Alcance de la propuesta</h2>
 <div class="msg">Elige qué servicios incluye la nota técnica. Un CUPS puede pertenecer a varios grupos; en la nota se cuenta una sola vez, bajo el primer grupo seleccionado.</div>
@@ -352,38 +352,44 @@ async function writeStyled(wb,P){
  const buf=await E.xlsx.writeBuffer(),a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='NT_propuesta_IPS.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 $('exp').onclick=exportNT;
-const entTit=()=>{const e=str($('eN').value).toUpperCase();return e?e+($('eR').value?' RÉGIMEN '+$('eR').value:''):''};
+const RGT={AMBOS:'CONTRIBUTIVO Y SUBSIDIADO',ESPECIAL:''};
+const entTit=()=>{const e=str($('eN').value).toUpperCase(),r=$('eR').value,t=r in RGT?RGT[r]:r;return e?e+(t?' RÉGIMEN '+t:''):''};
+const RGN={CONTRIBUTIVO:'contributivo',SUBSIDIADO:'subsidiado',AMBOS:'ambos',ESPECIAL:'especial'};
 function loadConv(){fetch(API+'/notas.php?a=convenios',{credentials:'include'}).then(r=>r.json().catch(()=>({ok:false}))).then(d=>{
-  if(!d.ok){$('mCV').textContent='La producción en la base no está disponible (falta instalar las tablas nt_* y notas.php). Puedes cargar un archivo.';return}
-  S.CV=d.convenios;$('cvS').innerHTML='<option value="">Automático: la misma EPS, sede y régimen</option>'+d.convenios.map((c,i)=>`<option value="${i}">${c.eps} · ${c.sede} · ${c.regimen}${c.poblacion?' ('+fmt(c.poblacion)+' afiliados)':''}</option>`).join('');
-  $('eL').innerHTML=[...new Set(d.convenios.map(c=>c.eps))].map(x=>`<option value="${x}">`).join('');$('eSL').innerHTML=[...new Set(d.convenios.map(c=>c.sede))].map(x=>`<option value="${x}">`).join('');
-  $('mCV').textContent=d.convenios.length?`Producción 2025 disponible para ${d.convenios.length} combinaciones EPS · sede · régimen. Escribe la EPS y se buscan sus frecuencias.`:'Aún no hay convenios configurados en nt_convenio.'}).catch(()=>{$('mCV').textContent='No pude consultar la producción en la base.'})}
-function autoSrc(){const e=norm($('eN').value),r=$('eR').value,sd=norm($('eS').value);
+  if(!d.ok){$('mCV').textContent='La producción calculada no está disponible (falta instalar las tablas nt_* en la base remota o notas.php). Puedes cargar un archivo.';return}
+  S.CV=d.convenios;$('cvS').innerHTML='<option value="">Automático: la misma EPS, sede y régimen</option>'+d.convenios.map((c,i)=>`<option value="${i}">${c.eps} · ${c.sede} · ${RGN[c.regimen]||c.regimen}${c.poblacion?' ('+fmt(c.poblacion)+' afiliados)':''}</option>`).join('');
+  const en=[...new Set(d.convenios.map(c=>c.eps))];
+  $('eL').innerHTML=en.map(x=>`<option value="${x}">`).join('');$('eSL').innerHTML=[...new Set(d.convenios.map(c=>c.sede))].map(x=>`<option value="${x}">`).join('');
+  $('mCV').textContent=d.convenios.length?`Producción 2025 de ${en.length} entidades (${d.convenios.length} combinaciones EPS · sede · régimen). Escribe la EPS y se cargan sus frecuencias.`:'Aún no hay frecuencias cargadas en la base (nt_frecuencia).'}).catch(()=>{$('mCV').textContent='No pude consultar la producción en la base.'})}
+function autoSrc(){const t=str($('eN').value),e=norm(t),r=$('eR').value,sd=norm($('eS').value);
  if(!$('ttl').value)$('ttl').placeholder=entTit()||'NUEVA EPS RÉGIMEN CONTRIBUTIVO';
  if($('cvS').value!=='')return;if(!S.CV)return;
  const clr=m=>{if(S.H&&S.H.src==='db'){S.H=null}$('mW').textContent='';$('mCV').textContent=m;calc()};
  if(!e){if(S.H&&S.H.src==='db'){S.H=null;$('mW').textContent='';calc()}return}
- let m=S.CV.filter(c=>{const n=norm(c.eps);return n.includes(e)||e.includes(n)});
- if(r)m=m.filter(c=>c.regimen===r);if(sd)m=m.filter(c=>norm(c.sede).includes(sd));
- if(m.length===1)loadFreq(m[0]);
- else if(!m.length)clr(`No hay producción 2025 de «${str($('eN').value)}»${r?' en régimen '+r.toLowerCase():''}${sd?' en la sede '+str($('eS').value):''}. Elige otra EPS en «Frecuencias tomadas de» o carga un archivo.`);
- else clr(`Hay ${m.length} combinaciones para esa EPS: indica el régimen y la sede.`)}
+ const ex=S.CV.filter(c=>norm(c.eps)===e);
+ const ent=ex.length?ex:S.CV.filter(c=>{const n=norm(c.eps);return n.includes(e)||e.includes(n)});
+ if(!ent.length){clr(`«${t}» no tiene producción 2025 en la base. Puedes escribir la EPS y la población a mano y cargar un archivo de frecuencias, o elegir otra en «Frecuencias tomadas de».`);return}
+ let m=ent;if(r)m=m.filter(c=>c.regimen===r);if(sd)m=m.filter(c=>norm(c.sede).includes(sd));
+ const lst=a=>a.map(c=>`${c.sede.toLowerCase()} ${RGN[c.regimen]||c.regimen}`).join(', ');
+ if(m.length===1){const x=m[0];S.af=S.af||{};if(!$('eR').value){$('eR').value=x.regimen;S.af.r=1}if(!$('eS').value){$('eS').value=x.sede;S.af.s=1}loadFreq(x)}
+ else if(!m.length)clr(`${ent[0].eps} no tiene producción 2025${r?' en régimen '+RGN[r]:''}${sd?' en la sede '+str($('eS').value):''}. Disponible: ${lst(ent)}.`);
+ else clr(`${ent[0].eps} tiene producción 2025 en: ${lst(m)}. Indica ${r?'':'el régimen'}${!r&&!sd?' y ':''}${sd?'':'la sede'}.`)}
 function loadFreq(c){$('mW').textContent='Calculando frecuencias…';$('mCV').textContent='';
  fetch(API+'/notas.php?a=frecuencias&eps='+encodeURIComponent(c.eps)+'&sede='+encodeURIComponent(c.sede)+'&regimen='+encodeURIComponent(c.regimen),{credentials:'include'}).then(r=>r.json().catch(()=>({ok:false})).then(d=>{d.http=r.status;return d})).then(d=>{
-  if(!d.ok){S.H=null;$('mW').textContent=d.error==='sin_produccion'?'Ese convenio no tiene producción cargada.':'No pude calcular las frecuencias ('+(d.http||'sin respuesta')+').';calc();return}
+  if(!d.ok){S.H=null;$('mW').textContent=(d.error==='sin_produccion'||d.error==='sin_entidad')?'Esa combinación no tiene producción cargada.':'No pude calcular las frecuencias ('+(d.http||'sin respuesta')+').';calc();return}
   const rows=[];d.filas.forEach(r=>{const huv=str(r.cups_huv);if(!huv)return;const ev=num(r.eventos_anio),val=num(r.valor_anio);let fuso=num(r.fuso_mensual);const afm=num(r.afiliados_mes);
    if(isNaN(fuso)&&afm>0)fuso=ev/afm;if(isNaN(ev))return;let nm=str(r.cups_norma);if(/^0+$/.test(nm))nm='';const cm=num(r.cme);
    rows.push({tipo:str(r.tipo_registro).toUpperCase()||'SERVICIO',huv,hk:nk(huv),norma:nm,nk:nm?nk(nm):'',desc:str(r.descripcion),conc:str(r.concepto_principal),ev,val,fuso:isNaN(fuso)?NaN:fuso,fuso0:isNaN(fuso)?NaN:fuso,cme:isNaN(cm)?(ev>0?val/ev:NaN):cm})});
-  const pob=num(d.poblacion);S.H={rows,pob:isNaN(pob)?NaN:pob,pob0:isNaN(pob)?NaN:pob,meses:d.meses||12,src:'db',name:`${c.eps} · ${c.sede} · ${c.regimen} (producción 2025 en la base)`};
-  $('pB').placeholder=pob?'La de la base: '+fmt(pob):'Obligatoria: no hay población en la base';applyBase();
+  const pob=num(d.poblacion);S.H={rows,pob:isNaN(pob)?NaN:pob,pob0:isNaN(pob)?NaN:pob,meses:d.meses||12,src:'db',name:`${c.eps} · ${c.sede} · ${RGN[c.regimen]||c.regimen} (producción 2025 en la base)`};
+  $('pB').placeholder=pob?'La de la base: '+fmt(pob):'Obligatoria: no hay población de esa EPS en la base';applyBase();
   const sv=rows.filter(r=>r.tipo==='SERVICIO');
-  $('mW').textContent=`Frecuencias de ${c.eps} · ${c.sede} · ${c.regimen}: ${fmt(sv.length)} códigos con producción`+(S.H.pob?` · población base: ${fmt(S.H.pob)}`:' · falta la población base (escríbela)')+` · valor anual ${fm(rows.reduce((a,r)=>a+(r.val||0),0))} · producción hasta el mes ${d.mes_max}.`;
+  $('mW').textContent=`Frecuencias de ${c.eps} · ${c.sede} · ${RGN[c.regimen]||c.regimen}: ${fmt(sv.length)} códigos con producción`+(S.H.pob?` · población base: ${fmt(S.H.pob)}`:' · falta la población base (escríbela)')+` · valor anual ${fm(rows.reduce((a,r)=>a+(r.val||0),0))} · producción hasta el mes ${d.mes_max}.`;
   calc()}).catch(()=>{S.H=null;$('mW').textContent='No pude conectar con el servidor.';calc()})}
 function applyBase(){if(!S.H||S.H.src!=='db')return;const pb=+$('pB').value,m=S.H.meses||12;
  S.H.rows.forEach(r=>{r.fuso=pb>0?r.ev/(pb*m):r.fuso0});S.H.pob=pb>0?pb:S.H.pob0;
  $('pRE').placeholder=S.H.pob?'Igual a la población base: '+fmt(S.H.pob):'Escribe la población'}
-$('cvS').onchange=()=>{const c=S.CV&&S.CV[+$('cvS').value];$('pB').value='';if(!c){S.H=null;$('mW').textContent='';autoSrc();calc();return}$('fW').value='';loadFreq(c)};
-['eN','eR','eS'].forEach(i=>$(i).oninput=()=>{$('pB').value='';clearTimeout(S.tm);S.tm=setTimeout(autoSrc,350)});
+$('cvS').onchange=()=>{const c=S.CV&&S.CV[+$('cvS').value];$('pB').value='';if(c){$('eN').value=c.eps;$('eR').value=c.regimen;$('eS').value=c.sede;S.af={}}if(!c){S.H=null;$('mW').textContent='';autoSrc();calc();return}$('fW').value='';loadFreq(c)};
+['eN','eR','eS'].forEach(i=>$(i).oninput=()=>{$('pB').value='';const f=S.af||(S.af={});if(i==='eN'){if(f.r){$('eR').value='';f.r=0}if(f.s){$('eS').value='';f.s=0}}else f[i==='eR'?'r':'s']=0;clearTimeout(S.tm);S.tm=setTimeout(autoSrc,350)});
 $('pB').oninput=()=>{applyBase();calc()};
 GD.guard('notas');loadDB();loadConv();setModo();
 </script></body></html>
