@@ -9,46 +9,51 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/fvl.css">
 <style>
-:root{--c1:#023739;--c2:#95d31d;--c3:#5aa9a0;--c4:#c9e58d;--r1:#4a8a0f;--r2:#95d31d;--r3:#e0b000;--r4:#f08a24;--r5:#d1453b;--r6:#8f1d1d}
-@media (prefers-color-scheme:dark){:root{--c1:#95d31d;--c2:#3fb6a8;--c3:#e4f2ee;--c4:#7aa23a}}
+/* Escala de verdes FVL: tipos (c1-c6), rangos de antigüedad de claro a oscuro (r1-r6) y clasificación (k1-k3) */
+:root{--c1:#023739;--c2:#95d31d;--c3:#3f8f2f;--c4:#cfe8a6;--c5:#0f5a3a;--c6:#7fbf3f;--r1:#c8e68a;--r2:#95d31d;--r3:#5fa021;--r4:#2f7d32;--r5:#0f5a3a;--r6:#023739;--k1:#95d31d;--k2:#3f8f2f;--k3:#023739}
+@media (prefers-color-scheme:dark){:root{--c1:#95d31d;--c2:#d5efa0;--c3:#4a8a0f;--c4:#7fbf3f;--c5:#b4e04f;--c6:#2f7d32;--r1:#3f6f22;--r2:#5f9a26;--r3:#7fbf3f;--r4:#95d31d;--r5:#b9e66b;--r6:#e2f5b4;--k1:#95d31d;--k2:#5f9a26;--k3:#e2f5b4}}
 main{max-width:1240px}
 .drop{display:flex;flex-wrap:wrap;gap:14px;align-items:center;border:2px dashed var(--inp);border-radius:14px;padding:16px 18px;background:var(--th)}
 .drop.over{border-color:#6fa80f;background:var(--hl)}.drop .tx{flex:1;min-width:220px}.drop b{color:var(--acc)}
 .drop input[type=file]{width:auto;max-width:100%;border:none;padding:0;background:none}
-.msg.err2{color:var(--bad);font-size:.9rem}.errbox{margin-top:12px;border:1px solid var(--bad);border-left-width:5px;border-radius:12px;padding:12px 16px;background:var(--card);color:var(--fg);font-size:.88rem}
+.errbox{margin-top:12px;border:1px solid var(--bad);border-left-width:5px;border-radius:12px;padding:12px 16px;background:var(--card);color:var(--fg);font-size:.88rem}
 .errbox h3{color:var(--bad);margin:0 0 6px}.errbox ul{margin:6px 0 0;padding-left:20px}.errbox code{background:var(--th);padding:1px 6px;border-radius:6px;font-size:.82rem}
 .okbox{margin-top:12px;border:1px solid var(--bd);border-left:5px solid var(--lima);border-radius:12px;padding:10px 16px;background:var(--card);font-size:.88rem}
-.warnbox{margin-top:8px;color:var(--warn);font-size:.84rem}
-.fbar{position:sticky;top:0;z-index:5;margin-bottom:16px}.fbar .card{margin:0;padding:12px 16px}
+.warnbox{margin-top:8px;color:var(--thc);font-size:.84rem}
+.fbar{position:sticky;top:0;z-index:5;margin-bottom:16px}.fbar .card{margin:0;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
 .chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.chips h4{margin:0 8px 0 0;font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
 .chip{display:inline-flex;align-items:center;border:1px solid var(--bd);border-radius:999px;padding:5px 13px;font-size:.82rem;background:var(--card);cursor:pointer;user-select:none;color:var(--thc);font-weight:600}
 .chip:hover{border-color:#6fa80f}.chip.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.fx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}.fx .tag{background:var(--hl);color:var(--acc);font-weight:700;font-size:.76rem;padding:3px 10px}
+.fx button{padding:6px 14px;font-size:.82rem}
 .tabs{display:flex;gap:6px;margin:0 0 16px;border-bottom:2px solid var(--bd);flex-wrap:wrap}
 .tab{background:none;border:none;border-bottom:4px solid transparent;border-radius:10px 10px 0 0;padding:10px 20px;margin-bottom:-2px;color:var(--thc);font-weight:700;box-shadow:none;font-size:.95rem}
 .tab:hover{background:var(--hl);filter:none}.tab.on{color:var(--acc);border-bottom-color:var(--lima);background:var(--card)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
-.kpi{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--acc);border-radius:16px;padding:14px 16px;box-shadow:var(--sh)}
-.kpi.a{border-top-color:var(--lima)}.kpi .k{font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
-.kpi .v{font-size:1.75rem;margin:4px 0 2px;color:var(--acc);line-height:1.1}.kpi .s{font-size:.76rem;color:var(--mut)}
-.kpi.ok .v{color:var(--ok)}.kpi.bad .v{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{grid-column:span 2;background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--acc);border-radius:16px;padding:14px 18px;box-shadow:var(--sh)}
+.kpi.w{grid-column:span 3;border-top-color:var(--lima)}.kpi .k{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.kpi .v{font-size:clamp(1.5rem,3.2vw,2.15rem);margin:4px 0 2px;color:var(--acc);line-height:1.1;white-space:nowrap}.kpi .s{font-size:.76rem;color:var(--mut)}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi,.kpi.w{grid-column:span 1}}@media(max-width:560px){.kpis{grid-template-columns:1fr}}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;margin-bottom:16px}.cols .card{margin:0}
 .cols.w2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}@media(max-width:820px){.cols.w2{grid-template-columns:1fr}}
 .card h2 .n{display:none}
 svg.ch{display:block;width:100%;height:auto}svg.ch text{fill:var(--mut);font:11px system-ui,sans-serif}svg.ch .lb{fill:var(--fg);font-weight:700;font-size:11px}
-svg.ch .gl{stroke:var(--bd);stroke-width:1}svg.ch .ln{fill:none;stroke:var(--acc2);stroke-width:3;stroke-linejoin:round}svg.ch .ar{fill:var(--lima);opacity:.18}svg.ch .pt{fill:var(--card);stroke:var(--acc2);stroke-width:2.5}
-svg.ch .bar:hover,svg.ch .pt:hover,svg.ch .sl:hover{opacity:.78}
-.donut{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}.donut svg{width:210px;height:210px;flex:none}
-.leg{display:grid;gap:7px;font-size:.84rem;min-width:190px}.leg div{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center}.leg i{width:12px;height:12px;border-radius:4px}.leg small{color:var(--mut)}
+svg.ch .gl{stroke:var(--bd);stroke-width:1}svg.ch .ln{fill:none;stroke:var(--acc2);stroke-width:3;stroke-linejoin:round}svg.ch .ar{fill:var(--lima);opacity:.18}svg.ch .pt{fill:var(--card);stroke:var(--acc2);stroke-width:2.5}svg.ch .pt.on{fill:var(--acc2)}
+.xf{cursor:pointer}svg .dim{opacity:.28}.leg .dim{opacity:.4}tr.dim td{opacity:.45}tr.xf.sel td{background:var(--hl);font-weight:700}
+svg.ch .xf:hover .bar,svg.ch .sl:hover,svg.ch .pt:hover{opacity:.8}
+.donut{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}.donut svg{width:190px;height:190px;flex:none}
+.leg{display:grid;gap:8px;font-size:.84rem;min-width:220px;flex:1 1 220px}.leg>div{display:grid;grid-template-columns:14px 1fr;gap:4px 8px;align-items:center;border-radius:8px;padding:3px 4px}.leg>div:hover{background:var(--hl)}.leg i{width:12px;height:12px;border-radius:4px}.leg span.a{grid-column:2;font-variant-numeric:tabular-nums}.leg small{color:var(--mut)}
 .tscroll{max-height:420px;overflow:auto;border:1px solid var(--bd);border-radius:12px}.tscroll.tall{max-height:620px}
 .tscroll table{margin:0}.tscroll th{position:sticky;top:0;z-index:2}
 .srch{width:100%;box-sizing:border-box;margin:0 0 10px;padding:8px 12px;border:1px solid var(--inp);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.85rem}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}.dot.ok{background:var(--r1)}.dot.warn{background:var(--r3)}.dot.bad{background:var(--r5)}
-td.pv{max-width:340px;overflow:hidden;text-overflow:ellipsis}tr.g td.pv,tr.s td.pv{cursor:pointer}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(2,55,57,.3)}.dot.ok{background:var(--k1)}.dot.warn{background:var(--k2)}.dot.bad{background:var(--k3)}
+td.pv{max-width:340px;overflow:hidden;text-overflow:ellipsis}tr.g td.pv{cursor:pointer}
 tr.tot td{font-weight:800;background:var(--th);color:var(--acc);position:sticky;bottom:0}
-.hm td{font-variant-numeric:tabular-nums}
+.hm td{font-variant-numeric:tabular-nums}.hm th.c{text-align:center}.hm tr.h2 th{top:34px}
 .how summary{margin:0}.how ul{margin:8px 0 0;padding-left:20px;font-size:.84rem;color:var(--thc)}.how li{margin:4px 0}
 .hide{display:none!important}
 .aviso{background:var(--hl);border-radius:10px;padding:8px 12px;font-size:.8rem;color:var(--thc);margin:0 0 14px}
+.desc.l2{max-width:860px;text-align:center}
 </style>
 <script src="assets/auth.js"></script>
 </head>
@@ -56,7 +61,7 @@ tr.tot td{font-weight:800;background:var(--th);color:var(--acc);position:sticky;
 <div class="topbar"><a class="logo" href="proyectos.html" title="Proyectos FVL"><img src="assets/grisdata.png" alt="GrisData"></a>
 <div class="user" id="gd-user" hidden><a class="lnk" href="proyectos.html">← Proyectos</a><span class="av" id="gd-av"></span><span id="gd-un"></span><button type="button" id="gd-out" class="ghost">Salir</button></div></div>
 <header class="hd"><div class="hl"><img src="assets/fvl.png" alt="Fundación Valle del Lili"></div><h1>Análisis de Anticipos</h1><p class="sb">Departamento de Contabilidad</p>
-<p class="desc">Carga el Excel de anticipos con los cortes mensuales y el informe se arma en tu navegador. Los datos no se envían a ningún servidor.</p></header>
+<p class="desc l2">Informe de análisis de los anticipos entregados a los distintos acreedores de la Fundación: contratistas de obra, proveedores de compras, viáticos y otros conceptos. Permite ver cuánto hay anticipado, a quién, por qué tipo y desde hace cuántos días permanece pendiente de amortizar. Cada anticipo se clasifica según su antigüedad como Eficiente (hasta 30 días), Atención (31 a 90) o Riesgo (más de 90), para priorizar su gestión. Cada corte mensual es una fotografía de los anticipos abiertos a esa fecha. Al hacer clic en un gráfico, los demás se filtran por esa selección.</p></header>
 
 <section class="card"><h2><span class="n">1</span>Cargar el archivo de anticipos</h2>
 <div class="drop" id="drop"><div class="tx"><b>Arrastra aquí el Excel (.xlsx)</b> o elígelo con el botón.<div class="msg">Hoja <code>anticipos</code> con las 21 columnas de la plantilla, una fila por anticipo y todos los cortes mensuales diligenciados en <code>periodo</code>.</div></div><input type="file" id="fx" accept=".xlsx"></div>
@@ -64,38 +69,39 @@ tr.tot td{font-weight:800;background:var(--th);color:var(--acc);position:sticky;
 <details class="how"><summary>Columnas que debe tener el archivo</summary><div class="msg" id="colsl"></div></details></section>
 
 <div id="app" class="hide">
-<div class="fbar"><div class="card"><div class="chips" id="chips"></div></div></div>
-<div class="tabs" id="tabs"><button class="tab on" data-t="gen" type="button">General</button><button class="tab" data-t="ges" type="button">Gestión</button><button class="tab" data-t="cmp" type="button">Comparativo por tipo</button></div>
+<div class="fbar"><div class="card"><div class="chips" id="chips"></div><div class="fx" id="fxs"></div></div></div>
+<div class="tabs" id="tabs"><button class="tab on" data-t="gen" type="button">General</button><button class="tab" data-t="ges" type="button">Gestión</button><button class="tab" data-t="cmp" type="button">Comparativo por Tipo</button></div>
 <div class="aviso hide" id="avs"></div>
 
 <section id="t-gen">
 <div class="kpis" id="kp"></div>
-<div class="cols w2"><div class="card"><h2>Total de anticipos por mes del documento</h2><div id="gLine"></div></div>
-<div class="card"><h2>Anticipos por tipo</h2><div id="gDon"></div></div></div>
-<div class="cols w2"><div class="card"><h2>Anticipos por rango de antigüedad (días)</h2><div id="gBar"></div></div>
-<div class="card"><h2>Proveedor y concepto</h2><input class="srch" id="sG" type="search" placeholder="Buscar proveedor o texto…"><div class="tscroll" id="gTab"></div></div></div>
+<div class="cols w2"><div class="card"><h2>Anticipos por AñoMes</h2><div id="gLine"></div></div>
+<div class="card"><h2>Anticipos por Tipo</h2><div id="gDon"></div></div></div>
+<div class="cols w2"><div class="card"><h2>Total Anticipos por RangoDias</h2><div id="gBar"></div></div>
+<div class="card"><h2>Proveedor y concepto</h2><input class="srch" id="sG" type="search" placeholder="Buscar acreedor o texto…"><div class="tscroll" id="gTab"></div></div></div>
 </section>
 
 <section id="t-ges" class="hide">
-<div class="card"><h2>Proveedores por rango de antigüedad</h2><input class="srch" id="sM" type="search" placeholder="Buscar proveedor…"><div class="tscroll tall hm" id="gMat"></div><p class="msg">Valores en millones de pesos. Cuanto más intenso el color, mayor el valor.</p></div>
-<div class="cols w2"><div class="card"><h2>Gestión por proveedor y concepto</h2><input class="srch" id="sP" type="search" placeholder="Buscar proveedor o texto…"><div class="tscroll tall" id="pTab"></div></div>
-<div><div class="card" style="margin-bottom:16px"><h2>Anticipos por tipo</h2><div id="pDon"></div></div><div class="card"><h2>Participación por rango</h2><div class="sc" id="pRng"></div></div></div></div>
+<div class="card"><h2>Proveedores por rango de antigüedad</h2><input class="srch" id="sM" type="search" placeholder="Buscar acreedor…"><div class="tscroll tall hm" id="gMat"></div><p class="msg">Valores en millones de pesos; pasa el mouse sobre una cifra para ver el valor exacto. Cuanto más intenso el color, mayor el valor.</p></div>
+<div class="cols w2"><div class="card"><h2>Gestión por proveedor y concepto</h2><input class="srch" id="sP" type="search" placeholder="Buscar acreedor o texto…"><div class="tscroll tall" id="pTab"></div></div>
+<div><div class="card" style="margin-bottom:16px"><h2>Anticipos por Tipo</h2><div id="pDon"></div></div><div class="card"><h2>Participación por rango</h2><div class="sc" id="pRng"></div></div></div></div>
 </section>
 
 <section id="t-cmp" class="hide">
 <div class="cols w2"><div class="card"><h2>Anticipos por nombre de orden</h2><input class="srch" id="sC" type="search" placeholder="Buscar orden…"><div class="tscroll tall" id="cTab"></div></div>
-<div><div class="card" style="margin-bottom:16px"><h2>Comparativo por tipo</h2><div id="cDon"></div></div><div class="card"><h2>Detalle por tipo</h2><div class="sc" id="cTip"></div></div></div></div>
+<div><div class="card" style="margin-bottom:16px"><h2>Anticipos por Tipo</h2><div id="cDon"></div></div><div class="card"><h2>Detalle por tipo</h2><div class="sc" id="cTip"></div></div></div></div>
 </section>
 
 <details class="how card"><summary>Cómo se calculan los indicadores</summary><ul>
-<li><b>Total de anticipos:</b> suma de <code>valor</code> de los cortes seleccionados.</li>
-<li><b>Ticket promedio:</b> total dividido entre el número de registros.</li>
-<li><b>Días promedio ponderado:</b> suma de (<code>antigüedad</code> × valor) dividida entre el total. La <code>antigüedad</code> es la del archivo, que equivale a los días calculados con año de 360 días entre <code>fecha_doc_ini</code> y <code>periodo</code>.</li>
+<li><b>Total Anticipos:</b> suma de <code>valor</code> de los cortes seleccionados.</li>
+<li><b>Anticipo Promedio:</b> total dividido entre el número de registros.</li>
+<li><b>Promedio Dias:</b> suma de (<code>antigüedad</code> × valor) dividida entre el total. La <code>antigüedad</code> es la del archivo, que equivale a los días calculados con año de 360 días entre <code>fecha_doc_ini</code> y <code>periodo</code>.</li>
 <li><b>% Eficiencia:</b> porcentaje de registros con 30 días o menos entre <code>fecha_doc_ini</code> y <code>periodo</code> (días calendario).</li>
-<li><b>% Valor en riesgo:</b> porcentaje del valor con más de 90 días calendario.</li>
+<li><b>% Valor Riesgo:</b> porcentaje del valor con más de 90 días calendario.</li>
 <li><b>Clasificación:</b> con la mayor antigüedad del grupo: hasta 30 días es Eficiente, hasta 90 es Atención y más de 90 es Riesgo.</li>
-<li><b>Rangos:</b> 0-30, 31-60, 61-90, 91-180, 181-360 y más de 360 días, según la <code>antigüedad</code>.</li>
-<li>Cada corte mensual es una foto de los anticipos abiertos a esa fecha. Si seleccionas varios cortes, los valores se suman y un mismo anticipo cuenta una vez por corte.</li></ul></details>
+<li><b>RangoDias:</b> 0-30, 31-60, 61-90, 91-180, 181-360 y &gt;360 días, según la <code>antigüedad</code>.</li>
+<li><b>Filtros:</b> el corte mensual filtra todo. Además, un clic en un gráfico (tipo, rango de antigüedad o mes del documento) filtra los demás; otro clic sobre lo mismo lo quita. Con Ctrl o Mayús puedes elegir varios. «Quitar filtros» limpia todo.</li>
+<li>Si seleccionas varios cortes, los valores se suman y un mismo anticipo cuenta una vez por corte.</li></ul></details>
 </div>
 
 <footer class="ft"><p>© 2026 GrisData. Todos los derechos reservados.</p><p>Diseño de Ing. Diego Campos · GrisData</p><p>Informe original elaborado por Paola Andrea Londoño López, Analista · Departamento de Contabilidad</p></footer>
@@ -105,14 +111,14 @@ const $=id=>document.getElementById(id);
 const COLS=['libmayor','acreedor','clave_ref1','clave_ref3','id','cla','fecha_doc_ini','fecha_contab_amortiz','valor','texto','tipo','antigüedad','dias','pedido','comprador','orden','nombre_orden','textos','anio','crc_rpta_anticip','periodo'];
 const REQ=['valor','fecha_doc_ini','periodo','antigüedad','tipo'];
 const RANGOS=['0-30','31-60','61-90','91-180','181-360','>360'],RCOL=['--r1','--r2','--r3','--r4','--r5','--r6'];
-const TCOL={OBRA:'--c1',COMPRAS:'--c2',OTROS:'--c3',VIATICOS:'--c4'},TFB=['--c1','--c2','--c3','--c4'];
+const TCOL={OBRA:'--c1',COMPRAS:'--c2',OTROS:'--c3',VIATICOS:'--c4'},TFB=['--c5','--c6','--c3','--c4'];
 const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const nf=new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const money=n=>'$ '+nf.format(Math.round(n));
-const mm=(n,d)=>(n/1e6).toLocaleString('es-CO',{maximumFractionDigits:d||0})+' M';
+const money=n=>isFinite(n)?'$ '+nf.format(Math.round(n)):'—';
+const mm=(n,d)=>isFinite(n)?'$ '+(n/1e6).toLocaleString('es-CO',{maximumFractionDigits:d||0})+' M':'—';
 const pc=x=>isFinite(x)?(x*100).toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';
-const S={rows:[],sel:new Set(),tab:'gen',open:{G:new Set(),P:new Set()},pers:[]};
+const S={rows:[],sel:new Set(),tab:'gen',open:{G:new Set(),P:new Set()},pers:[],F:{tipo:new Set(),ri:new Set(),am:new Set()}};
 $('colsl').innerHTML=COLS.map(c=>`<code>${c}</code>`).join(' · ');
 
 /* ---------- lector de .xlsx sin dependencias ---------- */
@@ -187,7 +193,7 @@ async function loadFile(f){const out=$('out');out.innerHTML='';$('app').classLis
  if(!f)return;if(!/\.xlsx$/i.test(f.name)){out.innerHTML='<div class="errbox"><h3>Formato no válido</h3>Sube un archivo de Excel <code>.xlsx</code>.</div>';return}
  try{out.innerHTML='<div class="msg">Leyendo el archivo…</div>';
   const file=await readXlsx(await f.arrayBuffer()),r=prepare(file);
-  S.rows=r.rows;S.pers=[...new Set(r.rows.map(x=>x.pk))].sort();S.sel=new Set();S.open={G:new Set(),P:new Set()};
+  S.rows=r.rows;S.pers=[...new Set(r.rows.map(x=>x.pk))].sort();S.sel=new Set();S.open={G:new Set(),P:new Set()};Object.values(S.F).forEach(s=>s.clear());
   const tot=r.rows.reduce((a,x)=>a+x.val,0);
   out.innerHTML=`<div class="okbox"><b>${esc(f.name)}</b> · hoja «${esc(file.name)}»: ${nf.format(r.rows.length)} registros, ${S.pers.length} cortes mensuales (${plab(S.pers[0])} a ${plab(S.pers[S.pers.length-1])}) · total sumado ${money(tot)}.</div>`+(r.n360?`<div class="warnbox">Aviso: en ${nf.format(r.n360)} filas la columna <code>antigüedad</code> no coincide con el cálculo de días a 360 entre <code>fecha_doc_ini</code> y <code>periodo</code>. El informe usa el valor del archivo.</div>`:'');
   $('app').classList.remove('hide');chips();render()}
@@ -197,11 +203,20 @@ const dr=$('drop');['dragenter','dragover'].forEach(v=>dr.addEventListener(v,e=>
 ['dragleave','drop'].forEach(v=>dr.addEventListener(v,e=>{e.preventDefault();dr.classList.remove('over')}));
 dr.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)loadFile(f)});
 
-/* ---------- filtros ---------- */
+/* ---------- filtros: corte mensual + clic en gráficos ---------- */
 const plab=k=>{const [y,m]=k.split('-');return MES[+m-1]+' '+y};
+const anyF=()=>S.sel.size||Object.values(S.F).some(s=>s.size);
 function chips(){$('chips').innerHTML='<h4>Corte</h4>'+`<span class="chip${S.sel.size?'':' on'}" data-p="*">Todos</span>`+S.pers.map(p=>`<span class="chip${S.sel.has(p)?' on':''}" data-p="${p}">${plab(p)}</span>`).join('')}
+function fxBar(){const T=[];S.F.tipo.forEach(k=>T.push('Tipo: '+k));S.F.ri.forEach(k=>T.push('RangoDias: '+RANGOS[k]));S.F.am.forEach(k=>T.push('AñoMes: '+k));
+ $('fxs').innerHTML=T.map(t=>`<span class="tag">${esc(t)}</span>`).join('')+`<button type="button" class="ghost" id="fxClr"${anyF()?'':' disabled'}>Quitar filtros</button>`}
 $('chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const p=c.dataset.p;if(p==='*')S.sel.clear();else{S.sel.has(p)?S.sel.delete(p):S.sel.add(p);if(S.sel.size===S.pers.length)S.sel.clear()}chips();render()};
+$('fxs').onclick=e=>{if(!e.target.closest('#fxClr'))return;S.sel.clear();Object.values(S.F).forEach(s=>s.clear());chips();render()};
 $('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;S.tab=b.dataset.t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));['gen','ges','cmp'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==S.tab))};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-xd]');if(!t)return;const d=t.dataset.xd,k=d==='ri'?+t.dataset.xk:t.dataset.xk,s=S.F[d];
+ if(s.size===1&&s.has(k))s.clear();else if(e.ctrlKey||e.metaKey||e.shiftKey){s.has(k)?s.delete(k):s.add(k)}else{s.clear();s.add(k)}render()});
+const base=()=>S.sel.size?S.rows.filter(r=>S.sel.has(r.pk)):S.rows;
+function rowsFor(ex){let R=base();for(const d of Object.keys(S.F)){if(d===ex||!S.F[d].size)continue;const s=S.F[d],f=d==='tipo'?r=>s.has(r.tipo):d==='ri'?r=>s.has(r.ri):r=>s.has(r.am);R=R.filter(f)}return R}
+const isDim=(d,k)=>S.F[d].size&&!S.F[d].has(k);
 
 /* ---------- cálculos ---------- */
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
@@ -212,75 +227,84 @@ const byT=M=>[...M.values()].sort((a,b)=>b.t-a.t);
 
 /* ---------- gráficos SVG ---------- */
 function topNice(m){m=m||1;const p=Math.pow(10,Math.floor(Math.log10(m)));for(const f of [1,1.5,2,2.5,3,4,5,6,8,10])if(f*p>=m)return f*p;return 10*p}
-function lineChart(P){if(!P.length)return '<p class="msg">Sin datos.</p>';
- const W=720,H=310,l=70,r=18,t=24,b=60,top=topNice(Math.max(...P.map(p=>p.v))),n=P.length,X=i=>n===1?(l+W-r)/2:l+(W-l-r)*i/(n-1),Y=v=>t+(H-t-b)*(1-v/top);
- let s=`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Total de anticipos por mes del documento">`;
- for(let i=0;i<=4;i++){const v=top*i/4,y=Y(v);s+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${y}" y2="${y}"/><text x="${l-8}" y="${y+4}" text-anchor="end">${mm(v)}</text>`}
+const EMPTY='<p class="msg">Sin datos para los filtros elegidos.</p>';
+function lineChart(P){if(!P.length)return EMPTY;
+ const W=760,H=330,l=108,r=26,t=34,b=66,top=topNice(Math.max(...P.map(p=>p.v))),n=P.length,X=i=>n===1?(l+W-r)/2:l+(W-l-r)*i/(n-1),Y=v=>t+(H-t-b)*(1-v/top),sel=S.F.am;
+ let s=`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Anticipos por AñoMes">`;
+ for(let i=0;i<=4;i++){const v=top*i/4,y=Y(v);s+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${y}" y2="${y}"/><text x="${l-8}" y="${y+4}" text-anchor="end">${money(v)}</text>`}
  const pts=P.map((p,i)=>[X(i),Y(p.v)]);
  if(n>1)s+=`<path class="ar" d="M${pts[0][0]},${Y(0)} ${pts.map(p=>'L'+p[0]+','+p[1]).join(' ')} L${pts[n-1][0]},${Y(0)}Z"/><path class="ln" d="${pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ')}"/>`;
- const st=Math.ceil(n/16),mx=P.reduce((a,p,i)=>p.v>P[a].v?i:a,0);
- P.forEach((p,i)=>{s+=`<circle class="pt" cx="${pts[i][0]}" cy="${pts[i][1]}" r="${n>30?3:4.5}"><title>${p.k}: ${money(p.v)}</title></circle>`;
-  if(n<=16||i===mx)s+=`<text class="lb" x="${pts[i][0]}" y="${pts[i][1]-10}" text-anchor="middle">${mm(p.v)}</text>`;
-  if(i%st===0||i===n-1)s+=`<text x="${pts[i][0]}" y="${H-b+16}" text-anchor="end" transform="rotate(-38 ${pts[i][0]} ${H-b+16})">${p.k}</text>`});
+ /* etiquetas: las más representativas (mayor valor, punto más reciente y los picos), sin que se solapen */
+ const idx=P.map((_,i)=>i),mx=idx.reduce((a,i)=>P[i].v>P[a].v?i:a,0),ord=[...new Set([...idx.filter(i=>sel.has(P[i].k)),mx,n-1,...idx.slice().sort((a,b)=>P[b].v-P[a].v)])],put=[];
+ for(const i of ord){if(put.length>=7)break;if(P[i].v>=P[mx].v*.06&&put.every(j=>Math.abs(X(i)-X(j))>=118))put.push(i)}
+ const st=Math.ceil(n/16);
+ P.forEach((p,i)=>{const on=sel.has(p.k),dm=sel.size&&!on;
+  s+=`<circle class="pt${on?' on':''}${dm?' dim':''}" cx="${pts[i][0]}" cy="${pts[i][1]}" r="${on?6:n>30?3:4.5}"/><circle class="xf" data-xd="am" data-xk="${p.k}" cx="${pts[i][0]}" cy="${pts[i][1]}" r="11" fill="transparent"><title>${p.k}: ${money(p.v)}</title></circle>`;
+  if(put.includes(i)){const x=pts[i][0],an=x<l+62?'start':x>W-r-62?'end':'middle',nb=an==='end'?P[i-1]:an==='start'?P[i+1]:null,dy=nb&&nb.v>p.v?18:-11;s+=`<text class="lb${dm?' dim':''}" x="${x}" y="${pts[i][1]+dy}" text-anchor="${an}">${money(p.v)}</text>`}
+  if(i%st===0||i===n-1)s+=`<text x="${pts[i][0]}" y="${H-b+16}" text-anchor="end" transform="rotate(-38 ${pts[i][0]} ${H-b+16})"${dm?' class="dim"':''}>${p.k}</text>`});
  return s+'</svg>'}
-function barChart(B){const W=520,H=300,l=64,r=12,t=24,b=34,top=topNice(Math.max(...B.map(x=>x.v),1)),n=B.length,bw=(W-l-r)/n,Y=v=>t+(H-t-b)*(1-v/top);
- let s=`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Anticipos por rango de antigüedad">`;
- for(let i=0;i<=4;i++){const v=top*i/4,y=Y(v);s+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${y}" y2="${y}"/><text x="${l-8}" y="${y+4}" text-anchor="end">${mm(v)}</text>`}
- B.forEach((x,i)=>{const h=Y(0)-Y(x.v),bx=l+i*bw+bw*.14;
-  s+=`<rect class="bar" x="${bx}" y="${Y(x.v)}" width="${bw*.72}" height="${Math.max(h,0)}" rx="5" fill="var(${x.c})"><title>${x.k} días: ${money(x.v)}</title></rect>`+(x.v>0?`<text class="lb" x="${bx+bw*.36}" y="${Y(x.v)-6}" text-anchor="middle">${mm(x.v)}</text>`:'')+`<text x="${bx+bw*.36}" y="${H-b+17}" text-anchor="middle">${x.k}</text>`});
+function barChart(B){const W=620,rh=46,t=8,b=12,l=72,r=170,n=B.length,H=t+b+n*rh,top=topNice(Math.max(...B.map(x=>x.v),1)),pw=W-l-r,sel=S.F.ri;
+ let s=`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Total Anticipos por RangoDias">`;
+ for(let i=0;i<=4;i++){const x=l+pw*i/4;s+=`<line class="gl" x1="${x}" x2="${x}" y1="${t}" y2="${H-b}"/>`}
+ B.forEach((x,i)=>{const y=t+i*rh,bh=rh*.62,by=y+(rh-bh)/2,w=pw*x.v/top,dm=sel.size&&!sel.has(x.i);
+  s+=`<g class="xf${dm?' dim':''}" data-xd="ri" data-xk="${x.i}"><rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent"/><rect class="bar" x="${l}" y="${by}" width="${Math.max(w,0)}" height="${bh}" rx="5" fill="var(${x.c})"/><text x="${l-10}" y="${y+rh/2+4}" text-anchor="end">${x.k}</text>${x.v>0?`<text class="lb" x="${l+w+8}" y="${y+rh/2+4}">${money(x.v)}</text>`:''}<title>${x.k} días: ${money(x.v)}</title></g>`});
  return s+'</svg>'}
-function donut(items,total){if(!items.length||!(total>0))return '<p class="msg">Sin datos.</p>';
- const R=96,r=60,c=105;let a0=-Math.PI/2,s='';
+function donut(items,total){if(!items.length||!(total>0))return EMPTY;
+ const R=96,r=60,c=105,sel=S.F.tipo;let a0=-Math.PI/2,s='';
  const arc=(a,b)=>{const p=(R,a)=>[c+R*Math.cos(a),c+R*Math.sin(a)],lg=b-a>Math.PI?1:0,A=p(R,a),B=p(R,b),C=p(r,b),D=p(r,a);return `M${A}A${R},${R} 0 ${lg} 1 ${B}L${C}A${r},${r} 0 ${lg} 0 ${D}Z`};
- items.forEach(it=>{const f=it.t/total,a1=a0+f*2*Math.PI;
-  s+=f>=.9999?`<path class="sl" fill-rule="evenodd" fill="var(${it.c})" d="M${c-R},${c}a${R},${R} 0 1 0 ${2*R},0a${R},${R} 0 1 0 ${-2*R},0ZM${c-r},${c}a${r},${r} 0 1 1 ${2*r},0a${r},${r} 0 1 1 ${-2*r},0Z"><title>${esc(it.k)}: ${money(it.t)}</title></path>`
-   :`<path class="sl" fill="var(${it.c})" d="${arc(a0,a1)}"><title>${esc(it.k)}: ${money(it.t)} (${pc(f)})</title></path>`;a0=a1});
- return `<div class="donut"><svg viewBox="0 0 210 210" role="img" aria-label="Distribución por tipo">${s}<text x="${c}" y="${c-2}" text-anchor="middle" style="font-size:12px">Total</text><text class="lb" x="${c}" y="${c+16}" text-anchor="middle" style="font-size:14px">${mm(total)}</text></svg>
- <div class="leg">${items.map(it=>`<div><i style="background:var(${it.c})"></i><span>${esc(it.k)}</span><span><b>${mm(it.t)}</b> <small>${pc(it.t/total)}</small></span></div>`).join('')}</div></div>`}
+ items.forEach(it=>{const f=it.t/total,a1=a0+f*2*Math.PI,dm=isDim('tipo',it.k),at=`class="sl xf${dm?' dim':''}" data-xd="tipo" data-xk="${esc(it.k)}" fill="var(${it.c})"`;
+  s+=f>=.9999?`<path ${at} fill-rule="evenodd" d="M${c-R},${c}a${R},${R} 0 1 0 ${2*R},0a${R},${R} 0 1 0 ${-2*R},0ZM${c-r},${c}a${r},${r} 0 1 1 ${2*r},0a${r},${r} 0 1 1 ${-2*r},0Z"><title>${esc(it.k)}: ${money(it.t)}</title></path>`
+   :`<path ${at} d="${arc(a0,a1)}"><title>${esc(it.k)}: ${money(it.t)} (${pc(f)})</title></path>`;a0=a1});
+ return `<div class="donut"><svg viewBox="0 0 210 210" role="img" aria-label="Anticipos por Tipo">${s}<text x="${c}" y="${c-6}" text-anchor="middle" style="font-size:11px">Total</text><text class="lb" x="${c}" y="${c+10}" text-anchor="middle" style="font-size:11px">${money(total)}</text></svg>
+ <div class="leg">${items.map(it=>`<div class="xf${isDim('tipo',it.k)?' dim':''}" data-xd="tipo" data-xk="${esc(it.k)}"><i style="background:var(${it.c})"></i><span>${esc(it.k)}</span><span class="a"><b>${money(it.t)}</b> <small>${pc(it.t/total)}</small></span></div>`).join('')}</div></div>`}
 function tipoItems(R){const M=byT(group(R,r=>r.tipo));let f=0;return M.map(g=>({k:g.k,t:g.t,n:g.n,c:TCOL[g.k]||TFB[(f++)%4]}))}
+/* los tipos conservan su color aunque otro filtro esconda alguno */
+function tipoItemsAll(R){const all=[...new Set(base().map(r=>r.tipo))],col={};let f=0;all.forEach(k=>col[k]=TCOL[k]||TFB[(f++)%4]);return byT(group(R,r=>r.tipo)).map(g=>({k:g.k,t:g.t,n:g.n,c:col[g.k]}))}
 
-/* ---------- tablas ---------- */
+/* ---------- tablas (con los nombres de campo del informe) ---------- */
 function tree(id,R,cols,q){const P=group(R,r=>r.prov),K=new Map();
  R.forEach(r=>{let m=K.get(r.prov);if(!m){m=new Map();K.set(r.prov,m)}let g=m.get(r.txt);if(!g){g={k:r.txt,t:0,n:0,d:0,m:0};m.set(r.txt,g)}g.t+=r.val;g.n++;g.d+=r.real;if(r.ant>g.m)g.m=r.ant});
  q=(q||'').trim().toLowerCase();
- let L=byT(P).filter(p=>!q||p.k.toLowerCase().includes(q)||[...K.get(p.k).keys()].some(x=>x.toLowerCase().includes(q)));
- const tot=sum(L,p=>p.t),td=sum(L,p=>p.d),tm=Math.max(0,...L.map(p=>p.m));
- let h=`<table><tr><th class="l">Proveedor / texto</th><th>Total anticipos</th>${cols==='ges'?'<th>Días (suma)</th><th class="l">Clasificación</th>':''}</tr>`;
- L.forEach(p=>{const o=S.open[id].has(p.k)||(q&&[...K.get(p.k).keys()].some(x=>x.toLowerCase().includes(q))&&!p.k.toLowerCase().includes(q));
-  h+=`<tr class="g" data-k="${esc(p.k)}"><td class="l pv" title="${esc(p.k)}">${o?'▾':'▸'} ${esc(p.k)}</td><td>${money(p.t)}</td>${cols==='ges'?`<td>${nf.format(p.d)}</td><td class="l">${clsH(p.m)}</td>`:''}</tr>`;
-  if(o)byT(K.get(p.k)).forEach(c=>{h+=`<tr class="c"><td class="l pv" title="${esc(c.k)}">${esc(c.k)}</td><td>${money(c.t)}</td>${cols==='ges'?`<td>${nf.format(c.d)}</td><td class="l">${clsH(c.m)}</td>`:''}</tr>`})});
- h+=`<tr class="tot"><td class="l">Total</td><td>${money(tot)}</td>${cols==='ges'?`<td>${nf.format(td)}</td><td class="l">${L.length?clsH(tm):''}</td>`:''}</tr></table>`;return h}
+ const hit=p=>[...K.get(p.k).keys()].some(x=>x.toLowerCase().includes(q));
+ const L=byT(P).filter(p=>!q||p.k.toLowerCase().includes(q)||hit(p));
+ const tot=sum(L,p=>p.t),td=sum(L,p=>p.d),tm=Math.max(0,...L.map(p=>p.m)),G=cols==='ges';
+ let h=`<table><tr><th class="l">Acreedor</th><th>Total Anticipos</th>${G?'<th>AntiguedadDias</th><th class="l">Clasificación</th>':''}</tr>`;
+ L.forEach(p=>{const o=S.open[id].has(p.k)||(q&&hit(p)&&!p.k.toLowerCase().includes(q));
+  h+=`<tr class="g" data-k="${esc(p.k)}"><td class="l pv" title="${esc(p.k)}">${o?'▾':'▸'} ${esc(p.k)}</td><td>${money(p.t)}</td>${G?`<td>${nf.format(p.d)}</td><td class="l">${clsH(p.m)}</td>`:''}</tr>`;
+  if(o)byT(K.get(p.k)).forEach(c=>{h+=`<tr class="c"><td class="l pv" title="${esc(c.k)}">${esc(c.k)}</td><td>${money(c.t)}</td>${G?`<td>${nf.format(c.d)}</td><td class="l">${clsH(c.m)}</td>`:''}</tr>`})});
+ return h+`<tr class="tot"><td class="l">Total</td><td>${money(tot)}</td>${G?`<td>${nf.format(td)}</td><td class="l">${L.length?clsH(tm):''}</td>`:''}</tr></table>`}
 function matriz(R,q){q=(q||'').trim().toLowerCase();const M=new Map();
  R.forEach(r=>{let m=M.get(r.prov);if(!m){m={k:r.prov,t:0,v:[0,0,0,0,0,0]};M.set(r.prov,m)}m.t+=r.val;m.v[r.ri]+=r.val});
  const L=byT(M).filter(p=>!q||p.k.toLowerCase().includes(q)),mx=Math.max(1,...L.flatMap(p=>p.v)),ct=[0,0,0,0,0,0];L.forEach(p=>p.v.forEach((v,i)=>ct[i]+=v));
- let h=`<table><tr><th class="l">Proveedor</th>${RANGOS.map(x=>`<th>${x}</th>`).join('')}<th>Total</th></tr>`;
- L.forEach(p=>{h+=`<tr><td class="l pv" title="${esc(p.k)}">${esc(p.k)}</td>${p.v.map(v=>`<td title="${v?money(v):''}" style="${v?`background:rgba(149,211,29,${(.12+.55*v/mx).toFixed(2)})`:''}">${v?mm(v,1):''}</td>`).join('')}<td><b>${mm(p.t,1)}</b></td></tr>`});
- return h+`<tr class="tot"><td class="l">Total</td>${ct.map(v=>`<td>${mm(v,1)}</td>`).join('')}<td>${mm(sum(ct,x=>x),1)}</td></tr></table>`}
-function rangoTab(R){const T=sum(R,r=>r.val),M=group(R,r=>r.ri);
- let h='<table><tr><th class="l">Rango (días)</th><th>Total</th><th class="l">Clasificación</th><th>% Part.</th></tr>';
- RANGOS.forEach((n,i)=>{const g=M.get(i);if(!g)return;h+=`<tr><td class="l">${n}</td><td>${money(g.t)}</td><td class="l">${clsH(g.m)}</td><td>${pc(g.t/T)}</td></tr>`});
- return h+`<tr class="tot"><td class="l">Total</td><td>${money(T)}</td><td></td><td>${pc(1)}</td></tr></table>`}
+ let h=`<table><tr><th class="l" rowspan="2">Acreedor</th><th class="c" colspan="6">RangoDias</th><th rowspan="2">Total</th></tr><tr class="h2">${RANGOS.map(x=>`<th>${x}</th>`).join('')}</tr>`;
+ L.forEach(p=>{h+=`<tr><td class="l pv" title="${esc(p.k)}">${esc(p.k)}</td>${p.v.map(v=>`<td title="${v?money(v):''}" style="${v?`background:rgba(149,211,29,${(.12+.55*v/mx).toFixed(2)})`:''}">${v?mm(v,1):''}</td>`).join('')}<td title="${money(p.t)}"><b>${mm(p.t,1)}</b></td></tr>`});
+ return h+`<tr class="tot"><td class="l">Total</td>${ct.map(v=>`<td title="${money(v)}">${mm(v,1)}</td>`).join('')}<td title="${money(sum(ct,x=>x))}">${mm(sum(ct,x=>x),1)}</td></tr></table>`}
+function rangoTab(R){const T=sum(R,r=>r.val),M=group(R,r=>r.ri),sel=S.F.ri;
+ let h='<table><tr><th class="l">RangoDias</th><th>Total Anticipos</th><th class="l">Clasificacion</th><th>% Particip</th></tr>';
+ RANGOS.forEach((n,i)=>{const g=M.get(i);if(!g)return;h+=`<tr class="xf${sel.has(i)?' sel':''}${isDim('ri',i)?' dim':''}" data-xd="ri" data-xk="${i}"><td class="l">${n}</td><td>${money(g.t)}</td><td class="l">${clsH(g.m)}</td><td>${pc(g.t/T)}</td></tr>`});
+ return h+`<tr class="tot"><td class="l">Total</td><td>${money(T)}</td><td></td><td>${pc(T?1:NaN)}</td></tr></table>`}
 function ordTab(R,q){q=(q||'').trim().toLowerCase();const L=byT(group(R,r=>r.ord)).filter(g=>!q||g.k.toLowerCase().includes(q)),T=sum(L,g=>g.t);
- return `<table><tr><th class="l">Nombre de orden</th><th>Total anticipos</th><th>% Part.</th></tr>`+L.map(g=>`<tr><td class="l pv" title="${esc(g.k)}">${esc(g.k)}</td><td>${money(g.t)}</td><td>${pc(g.t/T)}</td></tr>`).join('')+`<tr class="tot"><td class="l">Total</td><td>${money(T)}</td><td>${pc(L.length?1:NaN)}</td></tr></table>`}
-function tipoTab(R){const I=tipoItems(R),T=sum(I,x=>x.t);
- return '<table><tr><th class="l">Tipo</th><th>Registros</th><th>Total</th><th>% Part.</th></tr>'+I.map(x=>`<tr><td class="l"><i class="dot" style="background:var(${x.c})"></i>${esc(x.k)}</td><td>${nf.format(x.n)}</td><td>${money(x.t)}</td><td>${pc(x.t/T)}</td></tr>`).join('')+`<tr class="tot"><td class="l">Total</td><td>${nf.format(sum(I,x=>x.n))}</td><td>${money(T)}</td><td>${pc(1)}</td></tr></table>`}
+ return `<table><tr><th class="l">Orden</th><th>Anticipos</th></tr>`+L.map(g=>`<tr><td class="l pv" title="${esc(g.k)}">${esc(g.k)}</td><td>${money(g.t)}</td></tr>`).join('')+`<tr class="tot"><td class="l">Total</td><td>${money(T)}</td></tr></table>`}
+function tipoTab(R){const I=tipoItemsAll(R),T=sum(I,x=>x.t),sel=S.F.tipo;
+ return '<table><tr><th class="l">Tipo</th><th>Registros</th><th>Anticipos</th><th>% Particip</th></tr>'+I.map(x=>`<tr class="xf${sel.has(x.k)?' sel':''}${isDim('tipo',x.k)?' dim':''}" data-xd="tipo" data-xk="${esc(x.k)}"><td class="l"><i class="dot" style="background:var(${x.c})"></i>${esc(x.k)}</td><td>${nf.format(x.n)}</td><td>${money(x.t)}</td><td>${pc(x.t/T)}</td></tr>`).join('')+`<tr class="tot"><td class="l">Total</td><td>${nf.format(sum(I,x=>x.n))}</td><td>${money(T)}</td><td>${pc(T?1:NaN)}</td></tr></table>`}
 
 /* ---------- pintado ---------- */
-const filt=()=>S.sel.size?S.rows.filter(r=>S.sel.has(r.pk)):S.rows;
-function render(){const R=filt();if(!R.length)return;
- const T=sum(R,r=>r.val),n=R.length,pond=sum(R,r=>r.ant*r.val)/T,efi=R.filter(r=>r.real<=30).length/n,rie=sum(R.filter(r=>r.real>90),r=>r.val)/T;
+function render(){if(!S.rows.length)return;fxBar();
+ const RA=rowsFor(null),T=sum(RA,r=>r.val),n=RA.length,pond=sum(RA,r=>r.ant*r.val)/T,efi=RA.filter(r=>r.real<=30).length/n,rie=sum(RA.filter(r=>r.real>90),r=>r.val)/T;
  const multi=S.sel.size!==1&&S.pers.length>1;
  $('avs').classList.toggle('hide',!multi);if(multi)$('avs').textContent=`Estás viendo ${S.sel.size?S.sel.size:'todos los'} cortes a la vez: los valores se suman y un mismo anticipo se cuenta una vez por cada corte en que aparece. Para ver la foto de un mes, selecciona un solo corte.`;
- $('kp').innerHTML=[['Total de anticipos',mm(T,1),money(T),'a'],['Ticket promedio',money(T/n),`${nf.format(n)} registros`,''],['Días promedio ponderado',pond.toLocaleString('es-CO',{maximumFractionDigits:1}),'por valor, con año de 360 días',''],['% Eficiencia',pc(efi),'registros con 30 días o menos',efi>=.5?'ok':'bad'],['% Valor en riesgo',pc(rie),'del valor con más de 90 días',rie>=.3?'bad':'ok']].map(k=>`<div class="kpi ${k[3]}"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
- const I=tipoItems(R);
- $('gLine').innerHTML=lineChart(byT(group(R,r=>r.am)).sort((a,b)=>a.k<b.k?-1:1).map(g=>({k:g.k,v:g.t})));
- $('gDon').innerHTML=donut(I,T);$('pDon').innerHTML=donut(I,T);$('cDon').innerHTML=donut(I,T);
- const RM=group(R,r=>r.ri);$('gBar').innerHTML=barChart(RANGOS.map((k,i)=>({k,v:RM.has(i)?RM.get(i).t:0,c:RCOL[i]})));
- $('gTab').innerHTML=tree('G',R,'gen',$('sG').value);$('pTab').innerHTML=tree('P',R,'ges',$('sP').value);
- $('gMat').innerHTML=matriz(R,$('sM').value);$('pRng').innerHTML=rangoTab(R);
- $('cTab').innerHTML=ordTab(R,$('sC').value);$('cTip').innerHTML=tipoTab(R)}
-[['sG','G'],['sP','P'],['sM'],['sC']].forEach(([i])=>$(i).oninput=()=>{const R=filt();if(!R.length)return;
- if(i==='sG')$('gTab').innerHTML=tree('G',R,'gen',$(i).value);else if(i==='sP')$('pTab').innerHTML=tree('P',R,'ges',$(i).value);else if(i==='sM')$('gMat').innerHTML=matriz(R,$(i).value);else $('cTab').innerHTML=ordTab(R,$(i).value)});
-[['gTab','G','gen','sG'],['pTab','P','ges','sP']].forEach(([el,id,cols,s])=>$(el).onclick=e=>{const tr=e.target.closest('tr.g');if(!tr)return;const k=tr.dataset.k;S.open[id].has(k)?S.open[id].delete(k):S.open[id].add(k);const sc=$(el).scrollTop;$(el).innerHTML=tree(id,filt(),cols,$(s).value);$(el).scrollTop=sc});
+ $('kp').innerHTML=[['Total Anticipos',money(T),n?`${nf.format(n)} registros`:'Sin datos para los filtros elegidos','w'],['Anticipo Promedio',money(T/n),'total entre el número de registros','w'],['Promedio Dias',n?pond.toLocaleString('es-CO',{maximumFractionDigits:1}):'—','ponderado por valor, año de 360 días',''],['% Eficiencia',pc(efi),'registros con 30 días o menos',''],['% Valor Riesgo',pc(rie),'del valor con más de 90 días','']].map(k=>`<div class="kpi ${k[3]}"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+ const RT=rowsFor('tipo'),IT=tipoItemsAll(RT),TT=sum(RT,r=>r.val);
+ $('gLine').innerHTML=lineChart(byT(group(rowsFor('am'),r=>r.am)).sort((a,b)=>a.k<b.k?-1:1).map(g=>({k:g.k,v:g.t})));
+ $('gDon').innerHTML=donut(IT,TT);$('pDon').innerHTML=donut(IT,TT);$('cDon').innerHTML=donut(IT,TT);
+ const RR=rowsFor('ri'),RM=group(RR,r=>r.ri);$('gBar').innerHTML=barChart(RANGOS.map((k,i)=>({k,i,v:RM.has(i)?RM.get(i).t:0,c:RCOL[i]})));
+ $('gTab').innerHTML=tree('G',RA,'gen',$('sG').value);$('pTab').innerHTML=tree('P',RA,'ges',$('sP').value);
+ $('gMat').innerHTML=matriz(RA,$('sM').value);$('pRng').innerHTML=rangoTab(RR);
+ $('cTab').innerHTML=ordTab(RA,$('sC').value);$('cTip').innerHTML=tipoTab(RT)}
+$('sG').oninput=()=>$('gTab').innerHTML=tree('G',rowsFor(null),'gen',$('sG').value);
+$('sP').oninput=()=>$('pTab').innerHTML=tree('P',rowsFor(null),'ges',$('sP').value);
+$('sM').oninput=()=>$('gMat').innerHTML=matriz(rowsFor(null),$('sM').value);
+$('sC').oninput=()=>$('cTab').innerHTML=ordTab(rowsFor(null),$('sC').value);
+[['gTab','G','gen','sG'],['pTab','P','ges','sP']].forEach(([el,id,cols,s])=>$(el).onclick=e=>{const tr=e.target.closest('tr.g');if(!tr)return;const k=tr.dataset.k;S.open[id].has(k)?S.open[id].delete(k):S.open[id].add(k);const sc=$(el).scrollTop;$(el).innerHTML=tree(id,rowsFor(null),cols,$(s).value);$(el).scrollTop=sc});
 GD.guard();
 </script></body></html>
