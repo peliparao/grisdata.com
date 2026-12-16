@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173b70">
+<title>Liquidador Clínica Horizonte del Valle | Hospital Universitario del Valle · GrisData</title>
+<link rel="icon" type="image/png" sizes="512x512" href="assets/favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="shortcut icon" href="assets/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/grisdata.css">
+<script src="assets/auth.js"></script>
+<style>
+main{max-width:1240px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}
+.fg label{margin:0}
+input[type=text],input[type=month],textarea{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--inp);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.86rem}
+textarea{resize:vertical;min-height:54px}
+select{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--inp);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.86rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar button{padding:8px 16px;font-size:.88rem}
+button.sec{background:var(--card);color:var(--acc);box-shadow:none}
+button.dg{background:var(--card);color:var(--bad);border-color:var(--bad);box-shadow:none}
+.dirty{font-size:.8rem;color:#b45309;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.kpi{border:1px solid var(--bd);border-top:4px solid var(--acc);border-radius:14px;padding:12px 14px;background:var(--card);box-shadow:var(--sh)}
+.kpi.c{border-top-color:var(--acc2)}.kpi.t{border-top-color:var(--ok)}.kpi.n{border-top-color:var(--mut)}
+.kpi .v{font-size:1.5rem}.kpi .k{display:block}.kpi small{color:var(--mut);font-size:.74rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}.tabs button{background:var(--card);color:var(--acc);box-shadow:none;padding:8px 18px;border-radius:999px;font-size:.9rem}.tabs button.on{background:var(--acc);color:var(--on)}
+.note2{background:var(--hl);border:1px solid var(--bd);border-radius:12px;padding:9px 12px;font-size:.82rem;color:var(--thc);margin:10px 0 0}
+.note2.w{background:#fff8e8;border-color:#f0d9a0;color:#6b4a00}
+table.t th.l,table.t td.l{text-align:left}
+table.t td.w{white-space:normal;min-width:220px}
+table.t input[type=number],table.t input[type=text],table.t select{padding:5px 7px;font-size:.82rem;border-radius:8px}
+table.t input.nn{width:92px;text-align:right}table.t input.pp{width:68px;text-align:right}table.t select{width:auto}
+table.t tr.sub td.l:first-child{padding-left:26px;color:var(--thc)}
+table.t tr.tg td{background:var(--hl);font-weight:700}table.t tr.tg td.l:first-child{color:var(--acc)}
+table.t input.ro{background:var(--th)}
+table.t tr.no td{color:var(--mut)}
+table.t tfoot td{font-weight:800;background:var(--th)}
+table.t thead th{position:sticky;top:0;background:var(--th);z-index:1}
+.x{background:transparent;border:0;color:var(--bad);box-shadow:none;padding:2px 8px;font-size:1rem}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.tools input[type=text]{max-width:300px}
+.tools label{display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:600}.tools label input{accent-color:var(--acc)}
+.cb{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;margin:0;font-weight:600}.cb input{margin-top:3px;accent-color:var(--acc)}
+.sc.tall{max-height:62vh;overflow:auto}
+.empty{color:var(--mut);padding:18px;text-align:center}
+#msgbox{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--acc);color:var(--on);padding:10px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.88rem;z-index:50;max-width:92vw}
+#msgbox.e{background:var(--bad);color:#fff}
+/* ---------- hoja imprimible ---------- */
+#hoja{background:#fff;color:#111;border:1px solid var(--bd);border-radius:12px;padding:26px 30px;max-width:900px;margin:0 auto;position:relative;font-size:12px;line-height:1.4}
+#hoja .hh{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:2px solid #173b70;padding-bottom:10px;margin-bottom:12px}
+#hoja .hh img{height:54px}
+#hoja h1{font-size:15px;margin:0;color:#173b70;text-align:right;line-height:1.25;letter-spacing:0}
+#hoja h1 small{display:block;font-weight:600;color:#444;font-size:12px}
+#hoja h4{margin:14px 0 5px;font-size:12.5px;color:#173b70;text-transform:uppercase;letter-spacing:.03em}
+#hoja table{width:100%;border-collapse:collapse;font-size:11px}
+#hoja th,#hoja td{border:1px solid #c5cfdf;padding:4px 6px;white-space:normal;text-align:right;color:#111}
+#hoja th{background:#e8eef7;color:#173b70;font-size:10.5px}
+#hoja td.l,#hoja th.l{text-align:left}
+#hoja td:not(.l){white-space:nowrap}
+#hoja tfoot td{font-weight:800;background:#f1f5fa}
+#hoja .meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 22px;font-size:11.5px;margin-bottom:6px}
+#hoja .meta b{color:#173b70}
+#hoja .tot td{font-size:13px;font-weight:800;background:#e8eef7}
+#hoja .let{font-size:11px;margin:6px 0 0;font-style:italic;color:#333}
+#hoja .firmas{display:grid;grid-template-columns:repeat(2,1fr);gap:46px 40px;margin-top:46px;font-size:11px}
+#hoja .firmas div{border-top:1px solid #111;padding-top:4px;text-align:center}
+#hoja .firmas small{display:block;color:#555}
+#hoja .mk{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%) rotate(-24deg);font-size:84px;font-weight:900;color:rgba(23,59,112,.07);pointer-events:none;letter-spacing:.08em}
+#hoja .pie{margin-top:14px;font-size:9.5px;color:#666;display:flex;justify-content:space-between}
+#hoja tr{break-inside:avoid}#hoja thead{display:table-header-group}#hoja .nb{break-inside:avoid}
+@media print{
+ @page{size:letter;margin:14mm 12mm}
+ body{background:#fff!important;padding:0!important;min-height:0}
+ main>*:not(#work){display:none!important}
+ #work>*:not(#p-imp){display:none!important}
+ #work,#work #p-imp,#work #p-imp[hidden]{display:block!important}
+ #p-imp>.bar{display:none!important}
+ #hoja{border:0;border-radius:0;padding:0;max-width:none;box-shadow:none;font-size:11px}
+ #hoja th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #hoja .hh,#hoja .tot td,#hoja tfoot td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #hoja .mk{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media(max-width:700px){#hoja{padding:14px}#hoja .meta{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="gd-lock"><main>
+<div class="topbar"><a class="logo" href="proyectos.html" title="Proyectos HUV"><img src="assets/grisdata.png" alt="GrisData"></a>
+<div class="user" id="gd-user" hidden><a class="lnk" href="proyectos.html">← Proyectos</a><span class="av" id="gd-av"></span><span id="gd-un"></span><button type="button" id="gd-out" class="ghost">Salir</button></div></div>
+<header class="hd"><div class="hl"><img src="assets/huv.png" alt="Hospital Universitario del Valle Evaristo García E.S.E. · 70 años · Acreditación en salud"></div>
+<h1>Liquidador Clínica Horizonte del Valle</h1><p class="sb">Pago mensual por el uso de la infraestructura y de los equipos</p>
+<p class="desc">Calcula cada mes el valor que el HUV reconoce a la Clínica Horizonte del Valle por los espacios que usa (metros cuadrados usados por el valor acordado por m²) y por los equipos que utiliza (valor unitario por las unidades recibidas, descontando la glosa). Ajusta cada mes lo que se usó y descarga la liquidación en Excel o PDF.</p></header>
+
+<section class="card"><h2><span class="n">1</span>Período y condiciones</h2>
+<div class="fg">
+<label>Mes que se liquida<input type="month" id="nm"></label>
+<label>Días del mes<input type="number" id="c_dias_mes" min="28" max="31" step="1" data-k="dias_mes" readonly class="ro"></label>
+<label>Días a liquidar<input type="number" id="c_dias_liq" min="0" max="31" step="1" data-k="dias_liq"></label>
+<label>Valor acordado por m² (pesos)<input type="number" id="c_vr_m2" min="0" step="1000" data-k="vr_m2"></label>
+<label>Contrato de infraestructura<input type="text" id="c_contrato_infra" maxlength="80" placeholder="N.º de contrato" data-k="contrato_infra"></label>
+<label>Contrato de equipos<input type="text" id="c_contrato_equipos" maxlength="80" placeholder="N.º de contrato" data-k="contrato_equipos"></label>
+</div>
+<label style="margin-top:12px">Observaciones de la liquidación (salen en el imprimible)<textarea id="c_notas" maxlength="1500" data-k="notas"></textarea></label>
+<div class="bar" style="margin-top:12px"><button type="button" id="bxls">Descargar Excel</button><button type="button" id="bprint" class="sec">Imprimir / guardar PDF</button><button type="button" id="bsv" class="sec">Guardar ajustes del mes</button><button type="button" id="bop" class="sec">Abrir ajustes guardados</button><input type="file" id="fop" accept=".json,application/json" hidden></div>
+<p class="msg">Esta página no guarda datos en el servidor. Si quieres retomar el trabajo o partir del mes anterior, descarga «ajustes del mes» y ábrelos después. Cada mes arranca con la base negociada y la glosa del último Excel.</p>
+</section>
+
+<div id="work" hidden>
+<div class="kpis" id="kpis"></div>
+<div class="tabs" id="tabs"><button type="button" data-t="res" class="on">Resumen</button><button type="button" data-t="inf">Infraestructura</button><button type="button" data-t="equ">Equipos</button><button type="button" data-t="imp">Imprimible</button></div>
+<section id="p-res"></section>
+<section id="p-inf" hidden></section>
+<section id="p-equ" hidden></section>
+<section id="p-imp" hidden></section>
+</div>
+<div id="msgbox" hidden></div>
+<footer class="ft"><p>© 2026 GrisData. Todos los derechos reservados.</p><p>Diseño de Ing. Diego Campos · GrisData</p></footer>
+</main>
+<script>
+var API=(window.GD_API||'https://api.grisdata.com/huv').replace(/\/$/,'');
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var BASE=null,S={d:null,dirty:false,tab:'res',q:'',soloUso:true,qq:'',soloEq:true};
+function M(n){return '$ '+Math.round(n).toLocaleString('es-CO')}
+function N(n,d){return Number(n).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function perTxt(p){var a=p.split('-');return MESES[+a[1]-1]+' de '+a[0]}
+function Cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function diasDe(p){var a=p.split('-');return new Date(+a[0],+a[1],0).getDate()}
+function msg(t,e){var b=$('msgbox');b.textContent=t;b.className=e?'e':'';b.hidden=false;clearTimeout(msg.t);msg.t=setTimeout(function(){b.hidden=true},e?6500:2600)}
+
+/* ---------- cálculo ---------- */
+function fixResto(){var E=S.d.espacios;E.forEach(function(r,i){if(!r.resto)return;var p=-1,s=0;for(var k=i-1;k>=0;k--){if(E[k].total){p=k;break}if(!E[k].es_sub)break;if(!E[k].resto&&E[k].m2!=null)s+=E[k].m2}
+ r.m2=p>=0?Math.round((E[p].m2-s)*100)/100:0})}
+function uso(e){if(e.total||e.concepto!=='SI'||e.m2==null||e.m2<0)return 0;return e.m2*e.pct_uso}
+function calc(){var l=S.d.liq,c={m2:0,eq:0,gl:0,nEq:0,nEsp:0,m2No:0};
+ S.d.espacios.forEach(function(e){var u=uso(e);c.m2+=u;if(u>0)c.nEsp++;else if(e.m2&&!e.es_sub&&!e.total)c.m2No+=e.m2});
+ S.d.equipos.forEach(function(q){if(q.concepto==='SI'){c.eq+=q.vr_unit*(q.cant-q.glosa);c.nEq++;c.gl+=q.glosa*q.vr_unit}});
+ c.m2=Math.round(c.m2*1000)/1000;c.f=l.dias_mes>0?l.dias_liq/l.dias_mes:1;
+ c.infraB=Math.round(c.m2*l.vr_m2);c.infra=Math.round(c.m2*l.vr_m2*c.f);c.eqB=Math.round(c.eq);c.equipos=Math.round(c.eq*c.f);c.total=c.infra+c.equipos;return c}
+
+/* ---------- valor en letras ---------- */
+var U1=['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+var D1=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+var C1=['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+function b1000(n){if(!n)return'';if(n===100)return'cien';var c=Math.floor(n/100),r=n%100,s=C1[c];if(r){if(s)s+=' ';if(r<30)s+=U1[r];else{s+=D1[Math.floor(r/10)];if(r%10)s+=' y '+U1[r%10]}}return s}
+function apoc(s){return s.replace(/veintiuno$/,'veintiún').replace(/uno$/,'un')}
+function letras(n){n=Math.round(n);if(n===0)return'cero';var neg=n<0;n=Math.abs(n);var mm=Math.floor(n/1e6),r=n%1e6,k=Math.floor(r/1000),u=r%1000,p=[];
+ if(mm)p.push(mm===1?'un millón':apoc(letras(mm))+' millones');
+ if(k)p.push(k===1?'mil':apoc(b1000(k))+' mil');
+ if(u)p.push(b1000(u));
+ return (neg?'menos ':'')+p.join(' ')+(mm&&!r?' de':'')}
+function enLetras(n){return (letras(n)+' pesos m/cte.').toUpperCase()}
+
+/* ---------- carga ---------- */
+function nuevo(base,per){var d=JSON.parse(JSON.stringify(base));var dm=diasDe(per);
+ return {liq:{periodo:per,vr_m2:d.vr_m2,dias_mes:dm,dias_liq:dm,contrato_infra:'',contrato_equipos:'',notas:''},espacios:d.espacios,equipos:d.equipos}}
+function prevMonth(){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)}
+function setData(d){S.d=d;S.dirty=false;fixResto();fillCab();$('work').hidden=false;renderAll()}
+function fillCab(){var l=S.d.liq;$('nm').value=l.periodo;['vr_m2','dias_mes','dias_liq','contrato_infra','contrato_equipos','notas'].forEach(function(k){$('c_'+k).value=l[k]==null?'':l[k]})}
+
+/* ---------- render ---------- */
+function renderAll(){renderTop();renderRes();renderInf();renderEqu();renderHoja();showTab(S.tab)}
+function renderTop(){var c=calc(),l=S.d.liq;
+ $('kpis').innerHTML='<div class="kpi n"><span class="k">Metros cuadrados usados</span><div class="v">'+N(c.m2,2)+' m²</div><small>'+c.nEsp+' áreas en uso</small></div>'
+ +'<div class="kpi"><span class="k">Infraestructura</span><div class="v">'+M(c.infra)+'</div><small>'+N(c.m2,2)+' m² × '+M(l.vr_m2)+'</small></div>'
+ +'<div class="kpi c"><span class="k">Equipos</span><div class="v">'+M(c.equipos)+'</div><small>'+c.nEq+' tipos de equipo en uso</small></div>'
+ +'<div class="kpi t"><span class="k">Total del mes</span><div class="v">'+M(c.total)+'</div><small>'+(c.f!==1?'Proporcional: '+l.dias_liq+' de '+l.dias_mes+' días':'Mes completo ('+l.dias_mes+' días)')+'</small></div>'}
+function renderRes(){var l=S.d.liq,c=calc(),h='';
+ h+='<section class="card"><h2>Resumen de la liquidación · '+esc(Cap(perTxt(l.periodo)))+'</h2><div class="sc"><table class="t"><thead><tr><th class="l">Concepto</th><th class="l">Cálculo</th><th>Valor</th></tr></thead><tbody>';
+ h+='<tr><td class="l"><b>Uso de la infraestructura</b></td><td class="l">'+N(c.m2,2)+' m² usados × '+M(l.vr_m2)+' por m²</td><td>'+M(c.infraB)+'</td></tr>';
+ h+='<tr><td class="l"><b>Uso de los equipos</b></td><td class="l">Valor unitario × unidades reconocidas ('+c.nEq+' tipos de equipo, sin las glosas)</td><td>'+M(c.eqB)+'</td></tr>';
+ if(c.f!==1)h+='<tr><td class="l">Ajuste por días liquidados</td><td class="l">'+l.dias_liq+' de '+l.dias_mes+' días ('+N(c.f*100,2)+' %)</td><td>'+M(c.total-c.infraB-c.eqB)+'</td></tr>';
+ h+='</tbody><tfoot><tr><td class="l" colspan="2">Total a reconocer en el mes</td><td>'+M(c.total)+'</td></tr></tfoot></table></div>';
+ h+='<p class="msg">'+esc(enLetras(c.total))+'</p>';
+ if(c.gl>0)h+='<div class="note2">Las glosas de equipos de este mes descuentan '+M(Math.round(c.gl*c.f))+' (cantidad glosada × valor unitario).</div>';
+ var r=S.d.espacios.filter(function(e){return e.resto})[0];if(r&&r.m2<0)h+='<div class="note2 w">Las sub-áreas de Cirugía suman más que el metraje total: revisa los m² del área total.</div>';
+ h+='</section>';$('p-res').innerHTML=h}
+
+function selC(v,k,i,t,dis){return '<select data-t="'+t+'" data-i="'+i+'" data-k="'+k+'"'+(dis?' disabled':'')+'><option'+(v==='SI'?' selected':'')+'>SI</option><option'+(v==='NO'?' selected':'')+'>NO</option></select>'}
+function renderInf(){var h='<section class="card"><h2>Infraestructura</h2><p class="msg">Ajusta cada mes si el área se usó (SI/NO) y qué porcentaje de ella se usó. Los m² usados salen de m² × % de uso. En Cirugía, el metraje total es de referencia: se liquidan las sub-áreas discriminadas y el resto del metraje, que sí se usa.</p>';
+ h+='<div class="tools"><input type="text" id="qi" placeholder="Buscar área" autocomplete="off" value="'+esc(S.q)+'"><label><input type="checkbox" id="si"'+(S.soloUso?' checked':'')+'> Mostrar solo las áreas en uso</label><button type="button" id="aadd" class="sec">+ Agregar área</button></div>';
+ h+='<div class="sc tall"><table class="t"><thead><tr><th class="l">Área</th><th>m²</th><th>Uso</th><th>% de uso</th><th>m² usados</th><th>Valor del mes</th><th></th></tr></thead><tbody id="tb-i">';
+ S.d.espacios.forEach(function(e,i){var t=!!e.total,r=!!e.resto;
+ h+='<tr data-r="'+i+'"><td class="l w"><input type="text" style="width:100%;min-width:200px" value="'+esc(e.area)+'" data-t="e" data-i="'+i+'" data-k="area"'+(r?' readonly class="ro"':'')+'></td>'
+ +'<td><input type="number" class="nn'+(r?' ro':'')+'" min="0" step="0.01" value="'+(e.m2==null?'':e.m2)+'" data-t="e" data-i="'+i+'" data-k="m2"'+(r?' readonly':'')+'></td>'
+ +'<td>'+(t?'<span class="msg">referencia</span>':selC(e.concepto,'concepto',i,'e'))+'</td>'
+ +'<td>'+(t?'':'<input type="number" class="pp" min="0" max="100" step="1" value="'+Math.round(e.pct_uso*10000)/100+'" data-t="e" data-i="'+i+'" data-k="pct_uso">')+'</td><td class="cu"></td><td class="cv"></td><td>'+(t||r?'':'<button type="button" class="x" data-del="e" data-i="'+i+'" title="Quitar">✕</button>')+'</td></tr>'});
+ h+='</tbody><tfoot><tr><td class="l">Total</td><td></td><td></td><td></td><td id="ti-u"></td><td id="ti-v"></td><td></td></tr></tfoot></table></div></section>';
+ $('p-inf').innerHTML=h;updRows()}
+function renderEqu(){var h='<section class="card"><h2>Equipos</h2><p class="msg">Registra cada mes la glosa (equipos que se descuentan por estar dañados, sin entregar o fuera de uso) o, si es más cómodo, la cantidad reconocida: por ejemplo, de 54 camas se usaron 40. Una cifra actualiza la otra. El valor es unitario × cantidad reconocida, solo para equipos con uso SI.</p>';
+ h+='<div class="tools"><input type="text" id="qe" placeholder="Buscar equipo" autocomplete="off" value="'+esc(S.qq)+'"><label><input type="checkbox" id="se"'+(S.soloEq?' checked':'')+'> Mostrar solo los equipos en uso</label><button type="button" id="eadd" class="sec">+ Agregar equipo</button></div>';
+ h+='<div class="sc tall"><table class="t"><thead><tr><th class="l">N.º</th><th class="l">Equipo</th><th>Cant.</th><th>Uso</th><th>Valor unitario</th><th>Glosa</th><th>Cant. reconocida</th><th>Valor a reconocer</th><th class="l">Observación</th><th></th></tr></thead><tbody id="tb-q">';
+ S.d.equipos.forEach(function(q,i){h+='<tr data-r="'+i+'"><td class="l">'+esc(q.ref)+'</td><td class="l w"><input type="text" style="width:100%;min-width:180px" value="'+esc(q.equipo)+'" data-t="q" data-i="'+i+'" data-k="equipo"></td>'
+ +'<td><input type="number" class="pp" min="0" step="1" value="'+q.cant+'" data-t="q" data-i="'+i+'" data-k="cant"></td><td>'+selC(q.concepto,'concepto',i,'q')+'</td>'
+ +'<td><input type="number" class="nn" min="0" step="1" value="'+q.vr_unit+'" data-t="q" data-i="'+i+'" data-k="vr_unit"></td>'
+ +'<td><input type="number" class="pp" min="0" step="1" value="'+q.glosa+'" data-t="q" data-i="'+i+'" data-k="glosa"></td>'
+ +'<td><input type="number" class="pp" min="0" step="1" value="'+(q.cant-q.glosa)+'" data-t="q" data-i="'+i+'" data-k="reco"></td><td class="cv"></td>'
+ +'<td class="l w"><input type="text" style="width:100%;min-width:200px" maxlength="500" value="'+esc(q.observ||'')+'" data-t="q" data-i="'+i+'" data-k="observ"></td><td><button type="button" class="x" data-del="q" data-i="'+i+'" title="Quitar">✕</button></td></tr>'});
+ h+='</tbody><tfoot><tr><td class="l" colspan="6">Total</td><td id="te-u"></td><td id="te-v"></td><td colspan="2"></td></tr></tfoot></table></div></section>';
+ $('p-equ').innerHTML=h;updRows()}
+
+function updRows(){var l=S.d.liq,ti=0,tv=0,te=0,tq=0,qi=S.q.toLowerCase(),qe=S.qq.toLowerCase();
+ Array.prototype.forEach.call(document.querySelectorAll('#tb-i tr'),function(tr){var e=S.d.espacios[+tr.getAttribute('data-r')],u=uso(e);ti+=u;tv+=u*l.vr_m2;
+  tr.querySelector('.cu').textContent=e.total?'—':(u?N(u,2):'—');tr.querySelector('.cv').textContent=e.total?'—':(u?M(u*l.vr_m2):'—');
+  var m=tr.querySelector('[data-k=m2]');if(e.resto&&document.activeElement!==m)m.value=e.m2;
+  tr.className=(e.total?'tg ':'')+(e.es_sub?'sub ':'')+(e.concepto==='SI'||e.total?'':'no');
+  tr.hidden=!((!qi||e.area.toLowerCase().indexOf(qi)>-1)&&(!S.soloUso||u>0||e.total))});
+ Array.prototype.forEach.call(document.querySelectorAll('#tb-q tr'),function(tr){var q=S.d.equipos[+tr.getAttribute('data-r')],on=q.concepto==='SI',cr=on?q.cant-q.glosa:0,v=on?q.vr_unit*cr:0;tq+=cr;te+=v;
+  tr.querySelector('.cv').textContent=on?M(v):'—';tr.className=on?'':'no';
+  tr.hidden=!((!qe||(q.equipo+' '+(q.observ||'')).toLowerCase().indexOf(qe)>-1)&&(!S.soloEq||on))});
+ var a=$('ti-u');if(a){a.textContent=N(ti,2);$('ti-v').textContent=M(tv)}
+ a=$('te-u');if(a){a.textContent=tq;$('te-v').textContent=M(te)}}
+function refresh(){fixResto();renderTop();renderRes();renderHoja();updRows()}
+
+function renderHoja(){var l=S.d.liq,c=calc(),h='';
+ h+='<div id="hoja">';
+ h+='<div class="hh"><img src="assets/huv.png" alt="HUV"><h1>LIQUIDACIÓN MENSUAL POR USO DE INFRAESTRUCTURA Y EQUIPOS<small>Clínica Horizonte del Valle · '+esc(Cap(perTxt(l.periodo)))+'</small></h1></div>';
+ h+='<div class="meta"><div><b>Período liquidado:</b> '+esc(Cap(perTxt(l.periodo)))+'</div><div><b>Días liquidados:</b> '+l.dias_liq+' de '+l.dias_mes+'</div>'
+ +'<div><b>Contrato de infraestructura:</b> '+esc(l.contrato_infra||'—')+'</div><div><b>Contrato de equipos:</b> '+esc(l.contrato_equipos||'—')+'</div>'
+ +'<div><b>Valor acordado por m²:</b> '+M(l.vr_m2)+'</div></div>';
+ h+='<h4>Resumen</h4><table><thead><tr><th class="l">Concepto</th><th class="l">Base de cálculo</th><th>Valor</th></tr></thead><tbody>'
+ +'<tr><td class="l">Uso de la infraestructura</td><td class="l">'+N(c.m2,2)+' m² usados × '+M(l.vr_m2)+'</td><td>'+M(c.infraB)+'</td></tr>'
+ +'<tr><td class="l">Uso de los equipos</td><td class="l">'+c.nEq+' tipos de equipo, descontadas las glosas</td><td>'+M(c.eqB)+'</td></tr>'
+ +(c.f!==1?'<tr><td class="l">Ajuste por días liquidados</td><td class="l">'+l.dias_liq+' de '+l.dias_mes+' días</td><td>'+M(c.total-c.infraB-c.eqB)+'</td></tr>':'')
+ +'</tbody><tfoot><tr class="tot"><td class="l" colspan="2">TOTAL A RECONOCER</td><td>'+M(c.total)+'</td></tr></tfoot></table>';
+ h+='<p class="let">Son: '+esc(enLetras(c.total))+'</p>';
+ h+='<h4>Detalle de infraestructura</h4><table><thead><tr><th class="l">Área</th><th>m² del área</th><th>% de uso</th><th>m² usados</th><th>Valor</th></tr></thead><tbody>';
+ S.d.espacios.forEach(function(e){var u=uso(e);if(!(u>0))return;h+='<tr><td class="l">'+(e.es_sub?'&nbsp;&nbsp;· ':'')+esc(e.area)+'</td><td>'+N(e.m2,2)+'</td><td>'+N(e.pct_uso*100,0)+' %</td><td>'+N(u,2)+'</td><td>'+M(u*l.vr_m2)+'</td></tr>'});
+ h+='</tbody><tfoot><tr><td class="l" colspan="3">Total infraestructura</td><td>'+N(c.m2,2)+'</td><td>'+M(c.infraB)+'</td></tr></tfoot></table>';
+ if(c.m2No>0)h+='<p class="let">Áreas sin uso o no entregadas en este período: '+N(c.m2No,2)+' m², que no se liquidan.</p>';
+ h+='<h4>Detalle de equipos</h4><table><thead><tr><th class="l">N.º</th><th class="l">Equipo</th><th>Cant.</th><th>Glosa</th><th>Reconocida</th><th>Valor unitario</th><th>Valor</th></tr></thead><tbody>';
+ var ng=0,nn=0;S.d.equipos.forEach(function(q){if(q.concepto!=='SI'){nn++;return}var cr=q.cant-q.glosa;if(q.glosa>0)ng++;h+='<tr><td class="l">'+esc(q.ref)+'</td><td class="l">'+esc(q.equipo)+'</td><td>'+q.cant+'</td><td>'+(q.glosa||'')+'</td><td>'+cr+'</td><td>'+M(q.vr_unit)+'</td><td>'+M(q.vr_unit*cr)+'</td></tr>'});
+ h+='</tbody><tfoot><tr><td class="l" colspan="6">Total equipos</td><td>'+M(c.eqB)+'</td></tr></tfoot></table>';
+ if(nn)h+='<p class="let">Equipos de la Clínica que el HUV no utiliza y que no se reconocen: '+nn+' tipos de equipo.</p>';
+ if(ng){h+='<h4>Glosas del mes</h4><table class="nb"><thead><tr><th class="l">Equipo</th><th>Glosa</th><th>Descuento</th><th class="l">Motivo</th></tr></thead><tbody>';
+  S.d.equipos.forEach(function(q){if(q.concepto==='SI'&&q.glosa>0)h+='<tr><td class="l">'+esc(q.equipo)+'</td><td>'+q.glosa+' de '+q.cant+'</td><td>'+M(q.glosa*q.vr_unit)+'</td><td class="l">'+esc(q.observ||'')+'</td></tr>'});
+  h+='</tbody></table>'}
+ if(l.notas)h+='<h4>Observaciones</h4><p style="margin:0;white-space:pre-wrap">'+esc(l.notas)+'</p>';
+ h+='<div class="firmas nb"><div>Elaboró<small>Hospital Universitario del Valle</small></div><div>Revisó<small>Hospital Universitario del Valle</small></div><div>Aprobó<small>Hospital Universitario del Valle</small></div><div>Conforme<small>Clínica Horizonte del Valle</small></div></div>';
+ h+='<div class="pie"><span>Generado el '+new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})+' · GrisData</span><span>Liquidación '+esc(l.periodo)+'</span></div></div>';
+ $('p-imp').innerHTML='<div class="bar" style="margin-bottom:12px;justify-content:center"><button type="button" id="bprint2">Imprimir / guardar PDF</button><button type="button" id="bxls2" class="sec">Descargar Excel</button></div>'+h}
+function showTab(t){S.tab=t;['res','inf','equ','imp'].forEach(function(k){$('p-'+k).hidden=k!==t});Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)})}
+
+/* ---------- edición ---------- */
+function onEdit(el){var k=el.getAttribute('data-k');if(!k)return;var t=el.getAttribute('data-t'),l=S.d.liq,v=el.value;
+ if(!t){if(k==='dias_mes')return;if(['vr_m2','dias_liq'].indexOf(k)>-1){v=parseFloat(v)||0;if(k==='dias_liq')v=Math.max(0,Math.min(l.dias_mes,Math.round(v)))}l[k]=v}
+ else{var i=+el.getAttribute('data-i'),o=(t==='e'?S.d.espacios:S.d.equipos)[i];if(!o)return;var tr=el.closest('tr');
+  if(k==='m2')o.m2=v===''?null:Math.max(0,parseFloat(v)||0);
+  else if(k==='pct_uso')o.pct_uso=Math.max(0,Math.min(100,parseFloat(v)||0))/100;
+  else if(k==='cant'){o.cant=Math.max(0,parseInt(v,10)||0);if(o.glosa>o.cant)o.glosa=o.cant;tr.querySelector('[data-k=glosa]').value=o.glosa;tr.querySelector('[data-k=reco]').value=o.cant-o.glosa}
+  else if(k==='glosa'){o.glosa=Math.max(0,Math.min(o.cant,parseInt(v,10)||0));tr.querySelector('[data-k=reco]').value=o.cant-o.glosa}
+  else if(k==='reco'){var r=Math.max(0,Math.min(o.cant,parseInt(v,10)||0));o.glosa=o.cant-r;tr.querySelector('[data-k=glosa]').value=o.glosa}
+  else if(k==='vr_unit')o.vr_unit=Math.max(0,parseFloat(v)||0);
+  else o[k]=v;
+  if(k==='concepto'&&t==='e'&&v==='SI'&&!o.pct_uso){o.pct_uso=1;var p=tr.querySelector('[data-k=pct_uso]');if(p)p.value=100}}
+ S.dirty=true;refresh()}
+document.addEventListener('input',function(e){var el=e.target;if(el.id==='qi'){S.q=el.value;updRows();return}if(el.id==='qe'){S.qq=el.value;updRows();return}
+ if(el.id==='nm')return;if(el.getAttribute&&el.getAttribute('data-k')&&el.tagName!=='SELECT')onEdit(el)});
+document.addEventListener('change',function(e){var el=e.target;if(el.id==='si'){S.soloUso=el.checked;updRows();return}if(el.id==='se'){S.soloEq=el.checked;updRows();return}
+ if(el.id==='nm'){cambiaMes(el.value);return}
+ if(el.id==='fop'){abrir(el.files[0]);el.value='';return}
+ if(el.tagName==='SELECT'&&el.getAttribute('data-k'))onEdit(el);
+ if(el.id==='c_dias_liq')fillCab()});
+function cambiaMes(p){if(!/^\d{4}-\d{2}$/.test(p)||!S.d)return;var l=S.d.liq;l.periodo=p;l.dias_mes=diasDe(p);l.dias_liq=l.dias_mes;S.dirty=true;fillCab();refresh()}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.parentNode&&b.parentNode.id==='tabs'){showTab(b.getAttribute('data-t'));return}
+ if(b.hasAttribute('data-del')){var arr=b.getAttribute('data-del')==='e'?S.d.espacios:S.d.equipos,i=+b.getAttribute('data-i');if(confirm('¿Quitar «'+(arr[i].area||arr[i].equipo)+'» de esta liquidación?')){arr.splice(i,1);S.dirty=true;renderInf();renderEqu();refresh()}return}
+ switch(b.id){
+ case 'aadd':S.d.espacios.push({area:'Nueva área',m2:0,concepto:'SI',pct_uso:1,es_sub:0});S.dirty=true;renderInf();refresh();break;
+ case 'eadd':S.d.equipos.push({ref:'',equipo:'Nuevo equipo',cant:1,concepto:'SI',vr_unit:0,glosa:0,observ:''});S.dirty=true;renderEqu();refresh();break;
+ case 'bprint':case 'bprint2':showTab('imp');setTimeout(function(){window.print()},60);break;
+ case 'bxls':case 'bxls2':descargarXlsx();break;
+ case 'bsv':guardarAjustes();break;
+ case 'bop':$('fop').click();break}});
+window.addEventListener('beforeunload',function(e){if(S.dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------- ajustes (JSON) ---------- */
+function bajar(blob,nombre){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function guardarAjustes(){bajar(new Blob([JSON.stringify({tipo:'liquidador-horizonte',v:1,datos:S.d})],{type:'application/json'}),'ajustes-liquidador-'+S.d.liq.periodo+'.json');S.dirty=false;msg('Ajustes descargados.')}
+function abrir(f){if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(o.tipo!=='liquidador-horizonte'||!o.datos||!o.datos.espacios||!o.datos.equipos)throw 0;setData(o.datos);msg('Ajustes cargados. Revisa el mes y los días.')}catch(x){msg('El archivo no es un ajuste del liquidador.',1)}};r.readAsText(f)}
+
+/* ---------- Excel (xlsx escrito en el navegador) ---------- */
+var CT=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zip(files){var enc=new TextEncoder(),loc=[],cen=[],off=0;
+ function u16(a,v){a.push(v&255,(v>>>8)&255)}function u32(a,v){a.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255)}
+ files.forEach(function(f){var nm=enc.encode(f.n),d=enc.encode(f.d),cr=crc(d),h=[];u32(h,0x04034b50);u16(h,20);u16(h,0x0800);u16(h,0);u16(h,0);u16(h,0x21);u32(h,cr);u32(h,d.length);u32(h,d.length);u16(h,nm.length);u16(h,0);
+  var lh=new Uint8Array(h.length+nm.length+d.length);lh.set(h,0);lh.set(nm,h.length);lh.set(d,h.length+nm.length);loc.push(lh);
+  var c=[];u32(c,0x02014b50);u16(c,20);u16(c,20);u16(c,0x0800);u16(c,0);u16(c,0);u16(c,0x21);u32(c,cr);u32(c,d.length);u32(c,d.length);u16(c,nm.length);u16(c,0);u16(c,0);u16(c,0);u16(c,0);u32(c,0);u32(c,off);
+  var ch=new Uint8Array(c.length+nm.length);ch.set(c,0);ch.set(nm,c.length);cen.push(ch);off+=lh.length});
+ var cs=0;cen.forEach(function(x){cs+=x.length});var e=[];u32(e,0x06054b50);u16(e,0);u16(e,0);u16(e,files.length);u16(e,files.length);u32(e,cs);u32(e,off);u16(e,0);
+ return new Blob(loc.concat(cen).concat([new Uint8Array(e)]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xe(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'')}
+function col(n){var s='';n++;while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+/* estilos: 1 negrita · 2 dinero · 3 m² 0,00 · 4 porcentaje · 5 negrita dinero · 6 negrita m² · 7 título · 8 encabezado */
+function sheetXml(rows,widths){var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>';
+ widths.forEach(function(w,i){x+='<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'});x+='</cols><sheetData>';
+ rows.forEach(function(r,ri){x+='<row r="'+(ri+1)+'">';r.forEach(function(c,ci){if(c==null)return;var ref=col(ci)+(ri+1),s=c.s?' s="'+c.s+'"':'';
+  if(c.f!=null)x+='<c r="'+ref+'"'+s+'><f>'+xe(c.f)+'</f><v>'+c.v+'</v></c>';
+  else if(typeof c.v==='number')x+='<c r="'+ref+'"'+s+'><v>'+c.v+'</v></c>';
+  else x+='<c r="'+ref+'"'+s+' t="inlineStr"><is><t xml:space="preserve">'+xe(c.v)+'</t></is></c>'});x+='</row>'});
+ return x+'</sheetData></worksheet>'}
+function descargarXlsx(){var d=S.d,l=d.liq,c=calc(),T=function(v,s){return{v:v,s:s}};
+ var ni=d.espacios.length,nq=d.equipos.length,ri=ni+2,rq=nq+2;
+ /* Resumen */
+ var R=[[T('Liquidación Clínica Horizonte del Valle · '+Cap(perTxt(l.periodo)),7)],
+  [T('Período'),T(Cap(perTxt(l.periodo)))],[T('Contrato de infraestructura'),T(l.contrato_infra||'')],[T('Contrato de equipos'),T(l.contrato_equipos||'')],
+  [T('Valor por m²'),T(l.vr_m2,2)],[T('Días del mes'),T(l.dias_mes)],[T('Días liquidados'),T(l.dias_liq)],[T('Proporción de días'),{f:'IF(B6=0,1,B7/B6)',v:c.f,s:4}],
+  [],[T('Concepto',8),T('Valor',8)],
+  [T('Infraestructura (m² usados × valor por m² × proporción de días)'),{f:'ROUND(Infraestructura!E'+ri+'*B5*B8,0)',v:c.infra,s:2}],
+  [T('Equipos (valor unitario × cantidad reconocida × proporción de días)'),{f:'ROUND(Equipos!H'+rq+'*B8,0)',v:c.equipos,s:2}],
+  [T('TOTAL A RECONOCER',1),{f:'B11+B12',v:c.total,s:5}],[],[T('En letras'),T(enLetras(c.total))]];
+ if(l.notas){R.push([],[T('Observaciones'),T(l.notas)])}
+ /* Infraestructura */
+ var I=[[T('Área',8),T('m²',8),T('Uso',8),T('% de uso',8),T('m² usados',8),T('Valor del mes (mes completo)',8)]];
+ d.espacios.forEach(function(e,i){var r=i+2,u=uso(e);I.push([T((e.es_sub?'   · ':'')+e.area+(e.total?' (referencia, no se liquida)':'')),e.m2==null?null:T(e.m2,3),T(e.total?'—':e.concepto),T(e.total?0:e.pct_uso,4),
+  e.total?T(0,3):{f:'IF(C'+r+'="SI",N(B'+r+')*D'+r+',0)',v:u,s:3},{f:'E'+r+'*Resumen!$B$5',v:u*l.vr_m2,s:2}])});
+ I.push([T('Total',1),null,null,null,{f:'SUM(E2:E'+(ni+1)+')',v:c.m2,s:6},{f:'SUM(F2:F'+(ni+1)+')',v:c.m2*l.vr_m2,s:5}]);
+ /* Equipos */
+ var Q=[[T('N.º',8),T('Equipo',8),T('Cant.',8),T('Uso',8),T('Valor unitario',8),T('Glosa',8),T('Cant. reconocida',8),T('Valor a reconocer',8),T('Observación',8)]];
+ var tq=0;d.equipos.forEach(function(q,i){var r=i+2,on=q.concepto==='SI',cr=on?q.cant-q.glosa:0;tq+=cr;Q.push([T(q.ref),T(q.equipo),T(q.cant),T(q.concepto),T(q.vr_unit,2),T(q.glosa),{f:'IF(D'+r+'="SI",C'+r+'-F'+r+',0)',v:cr},{f:'E'+r+'*G'+r,v:on?q.vr_unit*cr:0,s:2},T(q.observ||'')])});
+ Q.push([T('Total',1),null,null,null,null,null,{f:'SUM(G2:G'+(nq+1)+')',v:tq,s:1},{f:'SUM(H2:H'+(nq+1)+')',v:c.eq,s:5}]);
+ var hojas=[['Resumen',R,[62,34]],['Infraestructura',I,[58,10,8,10,12,22]],['Equipos',Q,[7,40,8,8,16,8,16,18,60]]];
+ var st='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="&quot;$&quot;\\ #,##0"/><numFmt numFmtId="165" formatCode="#,##0.00"/><numFmt numFmtId="166" formatCode="0%"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF173B70"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF173B70"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ var f=[{n:'[Content_Types].xml',d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+hojas.map(function(h,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'}).join('')+'</Types>'},
+  {n:'_rels/.rels',d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+  {n:'xl/workbook.xml',d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+hojas.map(function(h,i){return '<sheet name="'+h[0]+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets><calcPr fullCalcOnLoad="1"/></workbook>'},
+  {n:'xl/_rels/workbook.xml.rels',d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+hojas.map(function(h,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')+'<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+  {n:'xl/styles.xml',d:st}];
+ hojas.forEach(function(h,i){f.push({n:'xl/worksheets/sheet'+(i+1)+'.xml',d:sheetXml(h[1],h[2])})});
+ bajar(zip(f),'Liquidacion-Horizonte-'+l.periodo+'.xlsx');msg('Excel descargado.')}
+
+/* ---------- arranque ---------- */
+GD.guard('liquidador').then(function(u){if(!u)return;
+ fetch(API+'/liquidador.php',{credentials:'include'}).then(function(r){return r.json().catch(function(){return null})}).then(function(b){
+  if(!b||!b.espacios){msg('No se pudo cargar la base del liquidador.',1);return}
+  BASE=b;setData(nuevo(BASE,prevMonth()))}).catch(function(){msg('No se pudo conectar con el servidor.',1)})});
+</script>
+</body></html>
