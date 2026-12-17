@@ -81,6 +81,7 @@ table.t thead th{position:sticky;top:0;background:var(--th);z-index:1}
  #hoja .hh,#hoja .tot td,#hoja tfoot td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #hoja .mk{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+@media (hover:none){#bprint,#bprint2{display:none}}
 @media(max-width:700px){#hoja{padding:14px}#hoja .meta{grid-template-columns:1fr}}
 </style>
 </head>
@@ -101,7 +102,7 @@ table.t thead th{position:sticky;top:0;background:var(--th);z-index:1}
 <label>Contrato de equipos<input type="text" id="c_contrato_equipos" maxlength="80" placeholder="N.º de contrato" data-k="contrato_equipos"></label>
 </div>
 <label style="margin-top:12px">Observaciones de la liquidación (salen en el imprimible)<textarea id="c_notas" maxlength="1500" data-k="notas"></textarea></label>
-<div class="bar" style="margin-top:12px"><button type="button" id="bxls">Descargar Excel</button><button type="button" id="bprint" class="sec">Imprimir / guardar PDF</button><button type="button" id="bsv" class="sec">Guardar ajustes del mes</button><button type="button" id="bop" class="sec">Abrir ajustes guardados</button><input type="file" id="fop" accept=".json,application/json" hidden></div>
+<div class="bar" style="margin-top:12px"><button type="button" id="bxls">Descargar Excel</button><button type="button" id="bpdf">Descargar PDF</button><button type="button" id="bprint" class="sec">Imprimir</button><button type="button" id="bsv" class="sec">Guardar ajustes del mes</button><button type="button" id="bop" class="sec">Abrir ajustes guardados</button><input type="file" id="fop" accept=".json,application/json" hidden></div>
 <p class="msg">Esta página no guarda datos en el servidor. Si quieres retomar el trabajo o partir del mes anterior, descarga «ajustes del mes» y ábrelos después. Cada mes arranca con la base negociada y la glosa del último Excel.</p>
 </section>
 
@@ -239,7 +240,7 @@ function renderHoja(){var l=S.d.liq,c=calc(),h='';
  if(l.notas)h+='<h4>Observaciones</h4><p style="margin:0;white-space:pre-wrap">'+esc(l.notas)+'</p>';
  h+='<div class="firmas nb"><div>Elaboró<small>Hospital Universitario del Valle</small></div><div>Revisó<small>Hospital Universitario del Valle</small></div><div>Aprobó<small>Hospital Universitario del Valle</small></div><div>Conforme<small>Clínica Horizonte del Valle</small></div></div>';
  h+='<div class="pie"><span>Generado el '+new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})+' · GrisData</span><span>Liquidación '+esc(l.periodo)+'</span></div></div>';
- $('p-imp').innerHTML='<div class="bar" style="margin-bottom:12px;justify-content:center"><button type="button" id="bprint2">Imprimir / guardar PDF</button><button type="button" id="bxls2" class="sec">Descargar Excel</button></div>'+h}
+ $('p-imp').innerHTML='<div class="bar" style="margin-bottom:12px;justify-content:center"><button type="button" id="bpdf2">Descargar PDF</button><button type="button" id="bxls2" class="sec">Descargar Excel</button><button type="button" id="bprint2" class="sec">Imprimir</button></div>'+h}
 function showTab(t){S.tab=t;['res','inf','equ','imp'].forEach(function(k){$('p-'+k).hidden=k!==t});Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)})}
 
 /* ---------- edición ---------- */
@@ -271,14 +272,93 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
  case 'eadd':S.d.equipos.push({ref:'',equipo:'Nuevo equipo',cant:1,concepto:'SI',vr_unit:0,glosa:0,observ:''});S.dirty=true;renderEqu();refresh();break;
  case 'bprint':case 'bprint2':showTab('imp');setTimeout(function(){window.print()},60);break;
  case 'bxls':case 'bxls2':descargarXlsx();break;
+ case 'bpdf':case 'bpdf2':descargarPdf();break;
  case 'bsv':guardarAjustes();break;
  case 'bop':$('fop').click();break}});
 window.addEventListener('beforeunload',function(e){if(S.dirty){e.preventDefault();e.returnValue=''}});
 
 /* ---------- ajustes (JSON) ---------- */
-function bajar(blob,nombre){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function bajar(blob,nombre){
+ var tactil=(navigator.maxTouchPoints||0)>1;
+ if(tactil&&navigator.canShare&&navigator.share){var f;try{f=new File([blob],nombre,{type:blob.type})}catch(x){f=null}
+  if(f&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nombre}).catch(function(e){if(e&&e.name==='AbortError')return;descarga(blob,nombre)});return}}
+ descarga(blob,nombre)}
+function descarga(blob,nombre){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nombre;a.rel='noopener';document.body.appendChild(a);a.click();
+ setTimeout(function(){a.remove()},300);setTimeout(function(){URL.revokeObjectURL(u)},60000)}
 function guardarAjustes(){bajar(new Blob([JSON.stringify({tipo:'liquidador-horizonte',v:1,datos:S.d})],{type:'application/json'}),'ajustes-liquidador-'+S.d.liq.periodo+'.json');S.dirty=false;msg('Ajustes descargados.')}
 function abrir(f){if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(o.tipo!=='liquidador-horizonte'||!o.datos||!o.datos.espacios||!o.datos.equipos)throw 0;setData(o.datos);msg('Ajustes cargados. Revisa el mes y los días.')}catch(x){msg('El archivo no es un ajuste del liquidador.',1)}};r.readAsText(f)}
+
+
+/* ---------- PDF (archivo real, funciona en iPhone, iPad y PC) ---------- */
+var LOGO=null;
+function cargaLogo(){var im=new Image();im.onload=function(){try{var cn=document.createElement('canvas');cn.width=im.naturalWidth;cn.height=im.naturalHeight;var x=cn.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cn.width,cn.height);x.drawImage(im,0,0);
+ var b=atob(cn.toDataURL('image/jpeg',0.92).split(',')[1]);LOGO={w:cn.width,h:cn.height,b:b}}catch(e){LOGO=null}};im.src='assets/huv.png'}
+function pdfEnc(t){var o='',m={8212:'\x97',8211:'\x96',8216:'\x91',8217:'\x92',8220:'\x93',8221:'\x94',8226:'\x95',8364:'\x80'};t=String(t);
+ for(var i=0;i<t.length;i++){var c=t.charCodeAt(i),ch=t.charAt(i);if(c>=32&&c<127||c>=160&&c<256)o+=ch;else if(m[c])o+=m[c];else if(c===9||c===10)o+=' ';else o+='?'}
+ return o.replace(/([\\()])/g,'\\$1')}
+function hojaPdf(){var l=S.d.liq,c=calc(),W=612,H=792,MX=40,MB=54,CW=W-2*MX,P=[],cur,y,NAVY='0.09 0.23 0.44',INK='0.07 0.07 0.07',GR='0.4 0.4 0.4';
+ var cv=document.createElement('canvas').getContext('2d');
+ function tw(t,sz,f){cv.font=(f===1?'bold ':f===2?'italic ':'')+sz+'px Helvetica, Arial, sans-serif';return cv.measureText(t).width}
+ function wrap(t,w,sz,f){t=String(t==null?'':t);var out=[],ws=t.split(/\s+/),ln='';ws.forEach(function(x){var tt=ln?ln+' '+x:x;if(ln&&tw(tt,sz,f)>w){out.push(ln);ln=x}else ln=tt});out.push(ln);return out}
+ function np(){cur=[];P.push(cur);y=H-40}
+ function T(x,yy,t,sz,f,col,al,wd){var w=tw(t,sz,f);if(al==='r')x=x+wd-w;else if(al==='c')x=x+(wd-w)/2;cur.push('BT '+(col||INK)+' rg /F'+(f===1?2:f===2?3:1)+' '+sz+' Tf '+x.toFixed(2)+' '+yy.toFixed(2)+' Td ('+pdfEnc(t)+') Tj ET')}
+ function R(x,yy,w,h,fill,stroke){cur.push((fill?fill+' rg ':'')+(stroke?stroke+' RG 0.5 w ':'')+x.toFixed(2)+' '+yy.toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re '+(fill&&stroke?'B':fill?'f':'S'))}
+ function need(h){if(y-h<MB)np()}
+ function h4(t){need(34);y-=16;T(MX,y,t.toUpperCase(),9.5,1,NAVY);y-=6}
+ function para(t,sz,f,col){wrap(t,CW,sz,f).forEach(function(x){need(sz+4);y-=sz+3;T(MX,y,x,sz,f,col)});y-=3}
+ function table(cols,head,rows,foot,tot){var sz=8.5,lh=10.5,pad=4,xs=[],x=MX;cols.forEach(function(k){xs.push(x);x+=k.w*CW});
+  function row(cells,kind){var ls=cells.map(function(t,i){return wrap(t,cols[i].w*CW-2*pad,sz,kind?1:0)}),n=Math.max.apply(null,ls.map(function(a){return a.length})),h=n*lh+6;
+   if(y-h<MB){np();if(kind!=='h')row(head,'h')}
+   var fill=kind==='h'?'0.91 0.93 0.97':kind==='f'?'0.945 0.96 0.98':null;
+   cells.forEach(function(t,i){R(xs[i],y-h,cols[i].w*CW,h,fill,'0.77 0.81 0.87');ls[i].forEach(function(ln,k){T(xs[i]+pad,y-3-lh*(k+1)+3,ln,sz,kind?1:0,kind==='h'?NAVY:INK,cols[i].a,cols[i].w*CW-2*pad)})});y-=h}
+  row(head,'h');rows.forEach(function(r){row(r)});if(foot)row(foot,'f')}
+ np();
+ /* encabezado */
+ var lw=0;if(LOGO){var hh=44;lw=LOGO.w/LOGO.h*hh;cur.push('q '+lw.toFixed(2)+' 0 0 '+hh+' '+MX+' '+(y-hh)+' cm /Im1 Do Q')}
+ var tl=wrap('LIQUIDACIÓN MENSUAL POR USO DE INFRAESTRUCTURA Y EQUIPOS',CW-lw-20,12,1);tl.forEach(function(ln,i){T(MX+lw+10,y-14-i*14,ln,12,1,NAVY,'r',CW-lw-10)});
+ T(MX+lw+10,y-14-tl.length*14,'Clínica Horizonte del Valle · '+Cap(perTxt(l.periodo)),10,0,GR,'r',CW-lw-10);
+ y-=54;cur.push(NAVY+' RG 1.5 w '+MX+' '+y+' m '+(W-MX)+' '+y+' l S');y-=6;
+ var meta=[['Período liquidado: ',Cap(perTxt(l.periodo))],['Días liquidados: ',l.dias_liq+' de '+l.dias_mes],['Contrato de infraestructura: ',l.contrato_infra||'—'],['Contrato de equipos: ',l.contrato_equipos||'—'],['Valor acordado por m²: ',M(l.vr_m2)]];
+ meta.forEach(function(m,i){var cx=MX+(i%2)*CW/2;if(i%2===0)y-=13;T(cx,y,m[0],9,1,NAVY);T(cx+tw(m[0],9,1),y,m[1],9,0)});y-=4;
+ h4('Resumen');
+ var rr=[['Uso de la infraestructura',N(c.m2,2)+' m² usados × '+M(l.vr_m2),M(c.infraB)],['Uso de los equipos',c.nEq+' tipos de equipo, descontadas las glosas',M(c.eqB)]];
+ if(c.f!==1)rr.push(['Ajuste por días liquidados',l.dias_liq+' de '+l.dias_mes+' días',M(c.total-c.infraB-c.eqB)]);
+ table([{w:.32,a:'l'},{w:.46,a:'l'},{w:.22,a:'r'}],['Concepto','Base de cálculo','Valor'],rr,['TOTAL A RECONOCER','',M(c.total)]);
+ y-=2;para('Son: '+enLetras(c.total),8.5,2,'0.2 0.2 0.2');
+ h4('Detalle de infraestructura');
+ var ir=[];S.d.espacios.forEach(function(e){var u=uso(e);if(u>0)ir.push([(e.es_sub?'   · ':'')+e.area,N(e.m2,2),N(e.pct_uso*100,0)+' %',N(u,2),M(u*l.vr_m2)])});
+ table([{w:.43,a:'l'},{w:.14,a:'r'},{w:.12,a:'r'},{w:.14,a:'r'},{w:.17,a:'r'}],['Área','m² del área','% de uso','m² usados','Valor'],ir,['Total infraestructura','','',N(c.m2,2),M(c.infraB)]);
+ if(c.m2No>0){y-=2;para('Áreas sin uso o no entregadas en este período: '+N(c.m2No,2)+' m², que no se liquidan.',8.5,2,'0.2 0.2 0.2')}
+ h4('Detalle de equipos');
+ var er=[],gl=[],nn=0;S.d.equipos.forEach(function(q){if(q.concepto!=='SI'){nn++;return}var cr=q.cant-q.glosa;er.push([q.ref,q.equipo,String(q.cant),q.glosa?String(q.glosa):'',String(cr),M(q.vr_unit),M(q.vr_unit*cr)]);if(q.glosa>0)gl.push([q.equipo,q.glosa+' de '+q.cant,M(q.glosa*q.vr_unit),q.observ||''])});
+ table([{w:.06,a:'l'},{w:.33,a:'l'},{w:.08,a:'r'},{w:.08,a:'r'},{w:.1,a:'r'},{w:.16,a:'r'},{w:.19,a:'r'}],['N.º','Equipo','Cant.','Glosa','Reconocida','Valor unitario','Valor'],er,['Total equipos','','','','','',M(c.eqB)]);
+ if(nn){y-=2;para('Equipos de la Clínica que el HUV no utiliza y que no se reconocen: '+nn+' tipos de equipo.',8.5,2,'0.2 0.2 0.2')}
+ if(gl.length){h4('Glosas del mes');table([{w:.3,a:'l'},{w:.12,a:'r'},{w:.16,a:'r'},{w:.42,a:'l'}],['Equipo','Glosa','Descuento','Motivo'],gl)}
+ if(l.notas){h4('Observaciones');para(l.notas,9,0)}
+ need(110);y-=52;var fr=[['Elaboró','Hospital Universitario del Valle'],['Revisó','Hospital Universitario del Valle'],['Aprobó','Hospital Universitario del Valle'],['Conforme','Clínica Horizonte del Valle']];
+ fr.forEach(function(f,i){var cx=MX+(i%2)*(CW/2+20),cw=CW/2-20;if(i===2){y-=62}cur.push('0 0 0 RG 0.6 w '+cx+' '+y+' m '+(cx+cw)+' '+y+' l S');T(cx,y-11,f[0],9,1,INK,'c',cw);T(cx,y-21,f[1],7.5,0,GR,'c',cw)});
+ /* pie y numeración */
+ var hoy=new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
+ P.forEach(function(pg,i){cur=pg;T(MX,28,'Generado el '+hoy+' · GrisData',7.5,0,GR);T(MX,28,'Liquidación '+l.periodo+' · Página '+(i+1)+' de '+P.length,7.5,0,GR,'r',CW)});
+ /* ensamblado del archivo */
+ var parts=[],off=0,xr=[];function add(t){parts.push(t);off+=t.length}
+ function obj(n,body){xr[n]=off;add(n+' 0 obj\n'+body+'\nendobj\n')}
+ var np_=P.length,first=LOGO?7:6;
+ add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ var kids=[];for(var i=0;i<np_;i++)kids.push((first+i*2)+' 0 R');
+ obj(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+np_+' >>');
+ ['Helvetica','Helvetica-Bold','Helvetica-Oblique'].forEach(function(f,i){obj(3+i,'<< /Type /Font /Subtype /Type1 /BaseFont /'+f+' /Encoding /WinAnsiEncoding >>')});
+ if(LOGO)obj(6,'<< /Type /XObject /Subtype /Image /Width '+LOGO.w+' /Height '+LOGO.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+LOGO.b.length+' >>\nstream\n'+LOGO.b+'\nendstream');
+ P.forEach(function(pg,i){var n=first+i*2,st=pg.join('\n');
+  obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >>'+(LOGO?' /XObject << /Im1 6 0 R >>':'')+' >> /Contents '+(n+1)+' 0 R >>');
+  obj(n+1,'<< /Length '+st.length+' >>\nstream\n'+st+'\nendstream')});
+ var total=first+np_*2,xo=off;add('xref\n0 '+total+'\n0000000000 65535 f \n');
+ for(var k=1;k<total;k++)add(('0000000000'+xr[k]).slice(-10)+' 00000 n \n');
+ add('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');
+ var all=parts.join(''),u8=new Uint8Array(all.length);for(var j=0;j<all.length;j++)u8[j]=all.charCodeAt(j)&255;
+ return new Blob([u8],{type:'application/pdf'})}
+function descargarPdf(){try{bajar(hojaPdf(),'Liquidacion-Horizonte-'+S.d.liq.periodo+'.pdf');msg('PDF generado.')}catch(e){msg('No se pudo generar el PDF: '+e.message,1)}}
 
 /* ---------- Excel (xlsx escrito en el navegador) ---------- */
 var CT=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -332,6 +412,7 @@ function descargarXlsx(){var d=S.d,l=d.liq,c=calc(),T=function(v,s){return{v:v,s
  bajar(zip(f),'Liquidacion-Horizonte-'+l.periodo+'.xlsx');msg('Excel descargado.')}
 
 /* ---------- arranque ---------- */
+cargaLogo();
 GD.guard('liquidador').then(function(u){if(!u)return;
  fetch(API+'/liquidador.php',{credentials:'include'}).then(function(r){return r.json().catch(function(){return null})}).then(function(b){
   if(!b||!b.espacios){msg('No se pudo cargar la base del liquidador.',1);return}
