@@ -96,13 +96,15 @@ table.t thead th{position:sticky;top:0;background:var(--th);z-index:1}
 <div class="fg">
 <label>Mes que se liquida<input type="month" id="nm"></label>
 <label>Días del mes<input type="number" id="c_dias_mes" min="28" max="31" step="1" data-k="dias_mes" readonly class="ro"></label>
-<label>Días a liquidar<input type="number" id="c_dias_liq" min="0" max="31" step="1" data-k="dias_liq"></label>
+<label>Días a liquidar · infraestructura<input type="number" id="c_dias_infra" min="0" max="31" step="1" data-k="dias_infra"></label>
+<label>Días a liquidar · equipos<input type="number" id="c_dias_eq" min="0" max="31" step="1" data-k="dias_eq"></label>
 <label>Valor acordado por m² (pesos)<input type="number" id="c_vr_m2" min="0" step="1000" data-k="vr_m2"></label>
 <label>Contrato de infraestructura<input type="text" id="c_contrato_infra" maxlength="80" placeholder="N.º de contrato" data-k="contrato_infra"></label>
 <label>Contrato de equipos<input type="text" id="c_contrato_equipos" maxlength="80" placeholder="N.º de contrato" data-k="contrato_equipos"></label>
 </div>
 <label style="margin-top:12px">Observaciones de la liquidación (salen en el imprimible)<textarea id="c_notas" maxlength="1500" data-k="notas"></textarea></label>
 <div class="bar" style="margin-top:12px"><button type="button" id="bxls">Descargar Excel</button><button type="button" id="bpdf">Descargar PDF</button><button type="button" id="bprint" class="sec">Imprimir</button><button type="button" id="bsv" class="sec">Guardar ajustes del mes</button><button type="button" id="bop" class="sec">Abrir ajustes guardados</button><input type="file" id="fop" accept=".json,application/json" hidden></div>
+<p class="msg">Los días de infraestructura y de equipos se liquidan por separado. Por ejemplo, si los equipos solo se usaron del 21 al 30 de un mes de 30 días, escribe 10 en los días de equipos y 30 en los de infraestructura.</p>
 <p class="msg">Esta página no guarda datos en el servidor. Si quieres retomar el trabajo o partir del mes anterior, descarga «ajustes del mes» y ábrelos después. Cada mes arranca con la base negociada y la glosa del último Excel.</p>
 </section>
 
@@ -123,7 +125,7 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 var BASE=null,S={d:null,dirty:false,tab:'res',q:'',soloUso:true,qq:'',soloEq:true};
-function M(n){return '$ '+Math.round(n).toLocaleString('es-CO')}
+function M(n){n=Math.round(n);return (n<0?'-':'')+'$ '+Math.abs(n).toLocaleString('es-CO')}
 function N(n,d){return Number(n).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function perTxt(p){var a=p.split('-');return MESES[+a[1]-1]+' de '+a[0]}
 function Cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
@@ -137,8 +139,8 @@ function uso(e){if(e.total||e.concepto!=='SI'||e.m2==null||e.m2<0)return 0;retur
 function calc(){var l=S.d.liq,c={m2:0,eq:0,gl:0,nEq:0,nEsp:0,m2No:0};
  S.d.espacios.forEach(function(e){var u=uso(e);c.m2+=u;if(u>0)c.nEsp++;else if(e.m2&&!e.es_sub&&!e.total)c.m2No+=e.m2});
  S.d.equipos.forEach(function(q){if(q.concepto==='SI'){c.eq+=q.vr_unit*(q.cant-q.glosa);c.nEq++;c.gl+=q.glosa*q.vr_unit}});
- c.m2=Math.round(c.m2*1000)/1000;c.f=l.dias_mes>0?l.dias_liq/l.dias_mes:1;
- c.infraB=Math.round(c.m2*l.vr_m2);c.infra=Math.round(c.m2*l.vr_m2*c.f);c.eqB=Math.round(c.eq);c.equipos=Math.round(c.eq*c.f);c.total=c.infra+c.equipos;return c}
+ c.m2=Math.round(c.m2*1000)/1000;c.fi=l.dias_mes>0?l.dias_infra/l.dias_mes:1;c.fe=l.dias_mes>0?l.dias_eq/l.dias_mes:1;
+ c.infraB=Math.round(c.m2*l.vr_m2);c.infra=Math.round(c.m2*l.vr_m2*c.fi);c.eqB=Math.round(c.eq);c.equipos=Math.round(c.eq*c.fe);c.total=c.infra+c.equipos;return c}
 
 /* ---------- valor en letras ---------- */
 var U1=['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
@@ -155,26 +157,28 @@ function enLetras(n){return (letras(n)+' pesos m/cte.').toUpperCase()}
 
 /* ---------- carga ---------- */
 function nuevo(base,per){var d=JSON.parse(JSON.stringify(base));var dm=diasDe(per);
- return {liq:{periodo:per,vr_m2:d.vr_m2,dias_mes:dm,dias_liq:dm,contrato_infra:'',contrato_equipos:'',notas:''},espacios:d.espacios,equipos:d.equipos}}
+ return {liq:{periodo:per,vr_m2:d.vr_m2,dias_mes:dm,dias_infra:dm,dias_eq:dm,contrato_infra:'',contrato_equipos:'',notas:''},espacios:d.espacios,equipos:d.equipos}}
 function prevMonth(){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)}
-function setData(d){S.d=d;S.dirty=false;fixResto();fillCab();$('work').hidden=false;renderAll()}
-function fillCab(){var l=S.d.liq;$('nm').value=l.periodo;['vr_m2','dias_mes','dias_liq','contrato_infra','contrato_equipos','notas'].forEach(function(k){$('c_'+k).value=l[k]==null?'':l[k]})}
+function setData(d){var q=d.liq;if(q.dias_infra==null)q.dias_infra=q.dias_liq!=null?q.dias_liq:q.dias_mes;if(q.dias_eq==null)q.dias_eq=q.dias_liq!=null?q.dias_liq:q.dias_mes;delete q.dias_liq;S.d=d;S.dirty=false;fixResto();fillCab();$('work').hidden=false;renderAll()}
+function fillCab(){var l=S.d.liq;$('nm').value=l.periodo;['vr_m2','dias_mes','dias_infra','dias_eq','contrato_infra','contrato_equipos','notas'].forEach(function(k){$('c_'+k).value=l[k]==null?'':l[k]})}
 
 /* ---------- render ---------- */
 function renderAll(){renderTop();renderRes();renderInf();renderEqu();renderHoja();showTab(S.tab)}
 function renderTop(){var c=calc(),l=S.d.liq;
  $('kpis').innerHTML='<div class="kpi n"><span class="k">Metros cuadrados usados</span><div class="v">'+N(c.m2,2)+' m²</div><small>'+c.nEsp+' áreas en uso</small></div>'
- +'<div class="kpi"><span class="k">Infraestructura</span><div class="v">'+M(c.infra)+'</div><small>'+N(c.m2,2)+' m² × '+M(l.vr_m2)+'</small></div>'
- +'<div class="kpi c"><span class="k">Equipos</span><div class="v">'+M(c.equipos)+'</div><small>'+c.nEq+' tipos de equipo en uso</small></div>'
- +'<div class="kpi t"><span class="k">Total del mes</span><div class="v">'+M(c.total)+'</div><small>'+(c.f!==1?'Proporcional: '+l.dias_liq+' de '+l.dias_mes+' días':'Mes completo ('+l.dias_mes+' días)')+'</small></div>'}
+ +'<div class="kpi"><span class="k">Infraestructura</span><div class="v">'+M(c.infra)+'</div><small>'+N(c.m2,2)+' m² × '+M(l.vr_m2)+' · '+l.dias_infra+' de '+l.dias_mes+' días</small></div>'
+ +'<div class="kpi c"><span class="k">Equipos</span><div class="v">'+M(c.equipos)+'</div><small>'+c.nEq+' tipos de equipo · '+l.dias_eq+' de '+l.dias_mes+' días</small></div>'
+ +'<div class="kpi t"><span class="k">Total del mes</span><div class="v">'+M(c.total)+'</div><small>'+(c.fi!==1||c.fe!==1?'Proporcional por días':'Mes completo ('+l.dias_mes+' días)')+'</small></div>'}
 function renderRes(){var l=S.d.liq,c=calc(),h='';
  h+='<section class="card"><h2>Resumen de la liquidación · '+esc(Cap(perTxt(l.periodo)))+'</h2><div class="sc"><table class="t"><thead><tr><th class="l">Concepto</th><th class="l">Cálculo</th><th>Valor</th></tr></thead><tbody>';
  h+='<tr><td class="l"><b>Uso de la infraestructura</b></td><td class="l">'+N(c.m2,2)+' m² usados × '+M(l.vr_m2)+' por m²</td><td>'+M(c.infraB)+'</td></tr>';
  h+='<tr><td class="l"><b>Uso de los equipos</b></td><td class="l">Valor unitario × unidades reconocidas ('+c.nEq+' tipos de equipo, sin las glosas)</td><td>'+M(c.eqB)+'</td></tr>';
- if(c.f!==1)h+='<tr><td class="l">Ajuste por días liquidados</td><td class="l">'+l.dias_liq+' de '+l.dias_mes+' días ('+N(c.f*100,2)+' %)</td><td>'+M(c.total-c.infraB-c.eqB)+'</td></tr>';
+ if(c.fi!==1)h+='<tr><td class="l">Ajuste por días de infraestructura</td><td class="l">'+l.dias_infra+' de '+l.dias_mes+' días ('+N(c.fi*100,2)+' %)</td><td>'+M(c.infra-c.infraB)+'</td></tr>';
+ if(c.fe!==1)h+='<tr><td class="l">Ajuste por días de equipos</td><td class="l">'+l.dias_eq+' de '+l.dias_mes+' días ('+N(c.fe*100,2)+' %)</td><td>'+M(c.equipos-c.eqB)+'</td></tr>';
+ 
  h+='</tbody><tfoot><tr><td class="l" colspan="2">Total a reconocer en el mes</td><td>'+M(c.total)+'</td></tr></tfoot></table></div>';
  h+='<p class="msg">'+esc(enLetras(c.total))+'</p>';
- if(c.gl>0)h+='<div class="note2">Las glosas de equipos de este mes descuentan '+M(Math.round(c.gl*c.f))+' (cantidad glosada × valor unitario).</div>';
+ if(c.gl>0)h+='<div class="note2">Las glosas de equipos de este mes descuentan '+M(Math.round(c.gl*c.fe))+' (cantidad glosada × valor unitario).</div>';
  var r=S.d.espacios.filter(function(e){return e.resto})[0];if(r&&r.m2<0)h+='<div class="note2 w">Las sub-áreas de Cirugía suman más que el metraje total: revisa los m² del área total.</div>';
  h+='</section>';$('p-res').innerHTML=h}
 
@@ -217,13 +221,14 @@ function refresh(){fixResto();renderTop();renderRes();renderHoja();updRows()}
 function renderHoja(){var l=S.d.liq,c=calc(),h='';
  h+='<div id="hoja">';
  h+='<div class="hh"><img src="assets/huv.png" alt="HUV"><h1>LIQUIDACIÓN MENSUAL POR USO DE INFRAESTRUCTURA Y EQUIPOS<small>Clínica Horizonte del Valle · '+esc(Cap(perTxt(l.periodo)))+'</small></h1></div>';
- h+='<div class="meta"><div><b>Período liquidado:</b> '+esc(Cap(perTxt(l.periodo)))+'</div><div><b>Días liquidados:</b> '+l.dias_liq+' de '+l.dias_mes+'</div>'
+ h+='<div class="meta"><div><b>Período liquidado:</b> '+esc(Cap(perTxt(l.periodo)))+'</div><div><b>Días liquidados:</b> infraestructura '+l.dias_infra+' · equipos '+l.dias_eq+' (mes de '+l.dias_mes+' días)</div>'
  +'<div><b>Contrato de infraestructura:</b> '+esc(l.contrato_infra||'—')+'</div><div><b>Contrato de equipos:</b> '+esc(l.contrato_equipos||'—')+'</div>'
  +'<div><b>Valor acordado por m²:</b> '+M(l.vr_m2)+'</div></div>';
  h+='<h4>Resumen</h4><table><thead><tr><th class="l">Concepto</th><th class="l">Base de cálculo</th><th>Valor</th></tr></thead><tbody>'
  +'<tr><td class="l">Uso de la infraestructura</td><td class="l">'+N(c.m2,2)+' m² usados × '+M(l.vr_m2)+'</td><td>'+M(c.infraB)+'</td></tr>'
  +'<tr><td class="l">Uso de los equipos</td><td class="l">'+c.nEq+' tipos de equipo, descontadas las glosas</td><td>'+M(c.eqB)+'</td></tr>'
- +(c.f!==1?'<tr><td class="l">Ajuste por días liquidados</td><td class="l">'+l.dias_liq+' de '+l.dias_mes+' días</td><td>'+M(c.total-c.infraB-c.eqB)+'</td></tr>':'')
+ +(c.fi!==1?'<tr><td class="l">Ajuste por días de infraestructura</td><td class="l">'+l.dias_infra+' de '+l.dias_mes+' días</td><td>'+M(c.infra-c.infraB)+'</td></tr>':'')
+ +(c.fe!==1?'<tr><td class="l">Ajuste por días de equipos</td><td class="l">'+l.dias_eq+' de '+l.dias_mes+' días</td><td>'+M(c.equipos-c.eqB)+'</td></tr>':'')
  +'</tbody><tfoot><tr class="tot"><td class="l" colspan="2">TOTAL A RECONOCER</td><td>'+M(c.total)+'</td></tr></tfoot></table>';
  h+='<p class="let">Son: '+esc(enLetras(c.total))+'</p>';
  h+='<h4>Detalle de infraestructura</h4><table><thead><tr><th class="l">Área</th><th>m² del área</th><th>% de uso</th><th>m² usados</th><th>Valor</th></tr></thead><tbody>';
@@ -245,7 +250,7 @@ function showTab(t){S.tab=t;['res','inf','equ','imp'].forEach(function(k){$('p-'
 
 /* ---------- edición ---------- */
 function onEdit(el){var k=el.getAttribute('data-k');if(!k)return;var t=el.getAttribute('data-t'),l=S.d.liq,v=el.value;
- if(!t){if(k==='dias_mes')return;if(['vr_m2','dias_liq'].indexOf(k)>-1){v=parseFloat(v)||0;if(k==='dias_liq')v=Math.max(0,Math.min(l.dias_mes,Math.round(v)))}l[k]=v}
+ if(!t){if(k==='dias_mes')return;if(['vr_m2','dias_infra','dias_eq'].indexOf(k)>-1){v=parseFloat(v)||0;if(k!=='vr_m2')v=Math.max(0,Math.min(l.dias_mes,Math.round(v)))}l[k]=v}
  else{var i=+el.getAttribute('data-i'),o=(t==='e'?S.d.espacios:S.d.equipos)[i];if(!o)return;var tr=el.closest('tr');
   if(k==='m2')o.m2=v===''?null:Math.max(0,parseFloat(v)||0);
   else if(k==='pct_uso')o.pct_uso=Math.max(0,Math.min(100,parseFloat(v)||0))/100;
@@ -262,8 +267,8 @@ document.addEventListener('change',function(e){var el=e.target;if(el.id==='si'){
  if(el.id==='nm'){cambiaMes(el.value);return}
  if(el.id==='fop'){abrir(el.files[0]);el.value='';return}
  if(el.tagName==='SELECT'&&el.getAttribute('data-k'))onEdit(el);
- if(el.id==='c_dias_liq')fillCab()});
-function cambiaMes(p){if(!/^\d{4}-\d{2}$/.test(p)||!S.d)return;var l=S.d.liq;l.periodo=p;l.dias_mes=diasDe(p);l.dias_liq=l.dias_mes;S.dirty=true;fillCab();refresh()}
+ if(el.id==='c_dias_infra'||el.id==='c_dias_eq')fillCab()});
+function cambiaMes(p){if(!/^\d{4}-\d{2}$/.test(p)||!S.d)return;var l=S.d.liq;l.periodo=p;l.dias_mes=diasDe(p);l.dias_infra=l.dias_mes;l.dias_eq=l.dias_mes;S.dirty=true;fillCab();refresh()}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
  if(b.parentNode&&b.parentNode.id==='tabs'){showTab(b.getAttribute('data-t'));return}
  if(b.hasAttribute('data-del')){var arr=b.getAttribute('data-del')==='e'?S.d.espacios:S.d.equipos,i=+b.getAttribute('data-i');if(confirm('¿Quitar «'+(arr[i].area||arr[i].equipo)+'» de esta liquidación?')){arr.splice(i,1);S.dirty=true;renderInf();renderEqu();refresh()}return}
@@ -318,11 +323,12 @@ function hojaPdf(){var l=S.d.liq,c=calc(),W=612,H=792,MX=40,MB=54,CW=W-2*MX,P=[]
  var tl=wrap('LIQUIDACIÓN MENSUAL POR USO DE INFRAESTRUCTURA Y EQUIPOS',CW-lw-20,12,1);tl.forEach(function(ln,i){T(MX+lw+10,y-14-i*14,ln,12,1,NAVY,'r',CW-lw-10)});
  T(MX+lw+10,y-14-tl.length*14,'Clínica Horizonte del Valle · '+Cap(perTxt(l.periodo)),10,0,GR,'r',CW-lw-10);
  y-=54;cur.push(NAVY+' RG 1.5 w '+MX+' '+y+' m '+(W-MX)+' '+y+' l S');y-=6;
- var meta=[['Período liquidado: ',Cap(perTxt(l.periodo))],['Días liquidados: ',l.dias_liq+' de '+l.dias_mes],['Contrato de infraestructura: ',l.contrato_infra||'—'],['Contrato de equipos: ',l.contrato_equipos||'—'],['Valor acordado por m²: ',M(l.vr_m2)]];
+ var meta=[['Período liquidado: ',Cap(perTxt(l.periodo))],['Días liquidados: ','infraestructura '+l.dias_infra+' · equipos '+l.dias_eq+' (mes de '+l.dias_mes+')'],['Contrato de infraestructura: ',l.contrato_infra||'—'],['Contrato de equipos: ',l.contrato_equipos||'—'],['Valor acordado por m²: ',M(l.vr_m2)]];
  meta.forEach(function(m,i){var cx=MX+(i%2)*CW/2;if(i%2===0)y-=13;T(cx,y,m[0],9,1,NAVY);T(cx+tw(m[0],9,1),y,m[1],9,0)});y-=4;
  h4('Resumen');
  var rr=[['Uso de la infraestructura',N(c.m2,2)+' m² usados × '+M(l.vr_m2),M(c.infraB)],['Uso de los equipos',c.nEq+' tipos de equipo, descontadas las glosas',M(c.eqB)]];
- if(c.f!==1)rr.push(['Ajuste por días liquidados',l.dias_liq+' de '+l.dias_mes+' días',M(c.total-c.infraB-c.eqB)]);
+ if(c.fi!==1)rr.push(['Ajuste por días de infraestructura',l.dias_infra+' de '+l.dias_mes+' días',M(c.infra-c.infraB)]);
+ if(c.fe!==1)rr.push(['Ajuste por días de equipos',l.dias_eq+' de '+l.dias_mes+' días',M(c.equipos-c.eqB)]);
  table([{w:.32,a:'l'},{w:.46,a:'l'},{w:.22,a:'r'}],['Concepto','Base de cálculo','Valor'],rr,['TOTAL A RECONOCER','',M(c.total)]);
  y-=2;para('Son: '+enLetras(c.total),8.5,2,'0.2 0.2 0.2');
  h4('Detalle de infraestructura');
@@ -386,11 +392,11 @@ function descargarXlsx(){var d=S.d,l=d.liq,c=calc(),T=function(v,s){return{v:v,s
  /* Resumen */
  var R=[[T('Liquidación Clínica Horizonte del Valle · '+Cap(perTxt(l.periodo)),7)],
   [T('Período'),T(Cap(perTxt(l.periodo)))],[T('Contrato de infraestructura'),T(l.contrato_infra||'')],[T('Contrato de equipos'),T(l.contrato_equipos||'')],
-  [T('Valor por m²'),T(l.vr_m2,2)],[T('Días del mes'),T(l.dias_mes)],[T('Días liquidados'),T(l.dias_liq)],[T('Proporción de días'),{f:'IF(B6=0,1,B7/B6)',v:c.f,s:4}],
+  [T('Valor por m²'),T(l.vr_m2,2)],[T('Días del mes'),T(l.dias_mes)],[T('Días liquidados · infraestructura'),T(l.dias_infra)],[T('Días liquidados · equipos'),T(l.dias_eq)],[T('Proporción de días · infraestructura'),{f:'IF(B6=0,1,B7/B6)',v:c.fi,s:4}],[T('Proporción de días · equipos'),{f:'IF(B6=0,1,B8/B6)',v:c.fe,s:4}],
   [],[T('Concepto',8),T('Valor',8)],
-  [T('Infraestructura (m² usados × valor por m² × proporción de días)'),{f:'ROUND(Infraestructura!E'+ri+'*B5*B8,0)',v:c.infra,s:2}],
-  [T('Equipos (valor unitario × cantidad reconocida × proporción de días)'),{f:'ROUND(Equipos!H'+rq+'*B8,0)',v:c.equipos,s:2}],
-  [T('TOTAL A RECONOCER',1),{f:'B11+B12',v:c.total,s:5}],[],[T('En letras'),T(enLetras(c.total))]];
+  [T('Infraestructura (m² usados × valor por m² × proporción de días de infraestructura)'),{f:'ROUND(Infraestructura!E'+ri+'*B5*B9,0)',v:c.infra,s:2}],
+  [T('Equipos (valor unitario × cantidad reconocida × proporción de días de equipos)'),{f:'ROUND(Equipos!H'+rq+'*B10,0)',v:c.equipos,s:2}],
+  [T('TOTAL A RECONOCER',1),{f:'B13+B14',v:c.total,s:5}],[],[T('En letras'),T(enLetras(c.total))]];
  if(l.notas){R.push([],[T('Observaciones'),T(l.notas)])}
  /* Infraestructura */
  var I=[[T('Área',8),T('m²',8),T('Uso',8),T('% de uso',8),T('m² usados',8),T('Valor del mes (mes completo)',8)]];
