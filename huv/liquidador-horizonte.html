@@ -23,8 +23,8 @@ button.dg{background:var(--card);color:var(--bad);border-color:var(--bad);box-sh
 .dirty{font-size:.8rem;color:#b45309;font-weight:700}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
 .kpi{border:1px solid var(--bd);border-top:4px solid var(--acc);border-radius:14px;padding:12px 14px;background:var(--card);box-shadow:var(--sh)}
-.kpi.c{border-top-color:var(--acc2)}.kpi.t{border-top-color:var(--ok)}.kpi.n{border-top-color:var(--mut)}
-.kpi .v{font-size:1.5rem}.kpi .k{display:block}.kpi small{color:var(--mut);font-size:.74rem}
+.kpi.c{border-top-color:var(--acc2)}.kpi.t{border-top-color:var(--ok)}.kpi.g{border-top-color:var(--mut)}
+.kpi .v{font-size:1.5rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.kpi .k{display:block}.kpi small{display:block;margin-top:4px;line-height:1.35;color:var(--mut);font-size:.74rem}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}.tabs button{background:var(--card);color:var(--acc);box-shadow:none;padding:8px 18px;border-radius:999px;font-size:.9rem}.tabs button.on{background:var(--acc);color:var(--on)}
 .note2{background:var(--hl);border:1px solid var(--bd);border-radius:12px;padding:9px 12px;font-size:.82rem;color:var(--thc);margin:10px 0 0}
 .note2.w{background:#fff8e8;border-color:#f0d9a0;color:#6b4a00}
@@ -191,9 +191,9 @@ function fillCab(){var l=S.d.liq;$('nm').value=l.periodo;['vr_m2','dias_mes','co
 /* ---------- render ---------- */
 function renderAll(){renderTop();renderRes();renderInf();renderEqu();renderPar();renderHoja();showTab(S.tab)}
 function renderTop(){var c=calc(),l=S.d.liq;
- $('kpis').innerHTML='<div class="kpi n"><span class="k">Metros cuadrados usados</span><div class="v">'+N(c.m2eq,2)+' m²</div><small>equivalentes a mes completo · '+c.nEsp+' áreas</small></div>'
+ $('kpis').innerHTML='<div class="kpi g"><span class="k">Metros cuadrados usados</span><div class="v">'+N(c.m2eq,2)+' m²</div><small>equivalentes a mes completo · '+c.nEsp+' áreas</small></div>'
  +'<div class="kpi"><span class="k">Infraestructura</span><div class="v">'+M(c.infra)+'</div><small>'+N(c.m2eq,2)+' m² equivalentes × '+M(l.vr_m2)+'</small></div>'
- +(c.P.on?'<div class="kpi n"><span class="k">Participación variable</span><div class="v">'+M(c.P.part)+'</div><small>'+N(c.P.pct*100,2)+' % de la utilidad a dividir</small></div>':'')
+ +(c.P.on?'<div class="kpi g"><span class="k">Participación variable</span><div class="v">'+M(c.P.part)+'</div><small>'+N(c.P.pct*100,2)+' % de la utilidad a dividir</small></div>':'')
  +'<div class="kpi c"><span class="k">Equipos</span><div class="v">'+M(c.equipos)+'</div><small>'+c.nEq+' tipos de equipo en uso</small></div>'
  +'<div class="kpi t"><span class="k">Total del mes</span><div class="v">'+M(c.gran)+'</div><small>Mes de '+l.dias_mes+' días</small></div>'}
 function renderRes(){var l=S.d.liq,c=calc(),h='';
