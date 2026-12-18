@@ -152,14 +152,14 @@ function calc(){var l=S.d.liq,c={m2:0,m2eq:0,vi:0,eq:0,gl:0,nEq:0,nEsp:0,m2No:0}
 
 function partCalc(c){var p=S.d.part,r={on:false};if(!p||p.fact==null||p.fact===''||isNaN(p.fact))return r;
  var fM=+p.fact,mg=0;p.servicios.forEach(function(x){mg+=x.peso*x.rent});
- var real=p.util_real!=null&&p.util_real!==''&&!isNaN(p.util_real),uop=real?+p.util_real*1e6:fM*1e6*mg,ud=uop-c.total,pct=0;
+ var real=p.util_real!=null&&p.util_real!==''&&!isNaN(p.util_real),uop=real?+p.util_real*1e6:fM*1e6*mg,rs=p.resta!==false,ud=uop-(rs?c.total:0),pct=0;
  if(fM>=p.min){for(var i=0;i<p.escala.length;i++){if(p.escala[i].fin==null||fM<=p.escala[i].fin){pct=p.escala[i].pct;break}}}
  var br=Math.max(0,ud)*pct,tp=p.tope*1e6,pa=Math.round(Math.min(br,tp));
- return {on:true,fM:fM,margen:mg,real:real,uop:uop,fijos:c.total,ud:ud,pct:pct,bruta:br,tope:tp,part:pa,capped:br>tp,hui:ud-pa,bajo:fM<p.min}}
+ return {on:true,fM:fM,margen:mg,real:real,uop:uop,fijos:c.total,resta:rs,ud:ud,pct:pct,bruta:br,tope:tp,part:pa,capped:br>tp,hui:ud-pa,bajo:fM<p.min}}
 function pRows(c,lbl){var P=c.P,r=[];
  r.push(['Facturación HUV del mes',N(P.fM,2)+' millones',M(P.fM*1e6)]);
  r.push([P.real?'Utilidad operacional (valor real informado)':'Utilidad operacional estimada',P.real?'':'Facturación × '+N(P.margen*100,2)+' % (margen promedio)',M(P.uop)]);
- r.push(['(-) Reconocimientos fijos','Infraestructura + equipos',M(-P.fijos)]);
+ r.push(P.resta?['(-) Reconocimientos fijos','Infraestructura + equipos',M(-P.fijos)]:['Reconocimientos fijos','No se restan (la utilidad operacional ya los asume)','No se resta']);
  r.push(['Utilidad a dividir','',M(P.ud)]);
  r.push(['% de participación según la tabla de liquidación',P.bajo?'Facturación por debajo del primer rango':'',N(P.pct*100,2)+' %']);
  r.push(['Participación calculada','Utilidad a dividir × %',M(P.bruta)]);
@@ -183,9 +183,9 @@ function enLetras(n){return (letras(n)+' pesos m/cte.').toUpperCase()}
 /* ---------- carga ---------- */
 function nuevo(base,per){var d=JSON.parse(JSON.stringify(base));var dm=diasDe(per);
  return {liq:{periodo:per,vr_m2:d.vr_m2,dias_mes:dm,contrato_infra:'',contrato_equipos:'',notas:''},espacios:d.espacios,equipos:d.equipos,part:partNueva()}}
-function partNueva(){if(!BASE||!BASE.participacion)return null;var q=JSON.parse(JSON.stringify(BASE.participacion));q.fact=null;q.util_real=null;return q}
+function partNueva(){if(!BASE||!BASE.participacion)return null;var q=JSON.parse(JSON.stringify(BASE.participacion));q.fact=null;q.util_real=null;q.resta=true;return q}
 function prevMonth(){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)}
-function setData(d){var q=d.liq;delete q.dias_liq;delete q.dias_infra;delete q.dias_eq;d.espacios.concat(d.equipos).forEach(function(o){if(o.d1===undefined){o.d1=1;o.d2=q.dias_mes}});if(!d.part)d.part=partNueva();S.d=d;S.dirty=false;fixResto();fillCab();$('work').hidden=false;renderAll()}
+function setData(d){var q=d.liq;delete q.dias_liq;delete q.dias_infra;delete q.dias_eq;d.espacios.concat(d.equipos).forEach(function(o){if(o.d1===undefined){o.d1=1;o.d2=q.dias_mes}});if(!d.part)d.part=partNueva();if(d.part&&d.part.resta===undefined)d.part.resta=true;S.d=d;S.dirty=false;fixResto();fillCab();$('work').hidden=false;renderAll()}
 function fillCab(){var l=S.d.liq;$('nm').value=l.periodo;['vr_m2','dias_mes','contrato_infra','contrato_equipos','notas'].forEach(function(k){$('c_'+k).value=l[k]==null?'':l[k]})}
 
 /* ---------- render ---------- */
@@ -281,9 +281,10 @@ function showTab(t){S.tab=t;['res','inf','equ','par','imp'].forEach(function(k){
 /* ---------- participación variable: pestaña ---------- */
 function renderPar(){var p=S.d.part,h='';
  if(!p){$('p-par').innerHTML='<section class="card"><h2>Participación variable</h2><p class="msg">Falta actualizar la base del liquidador en el servidor (archivo liquidador-horizonte.json) para habilitar esta sección.</p></section>';return}
- h+='<section class="card"><h2>Participación variable de Horizonte</h2><p class="msg">Se calcula al final, cuando ya están liquidados los dos fijos. Con la facturación del mes se ubica el rango de la tabla; a la utilidad operacional se le restan los fijos (infraestructura y equipos) y la utilidad a dividir se multiplica por el % del rango, hasta el tope. Si la utilidad a dividir es cero o negativa, la participación es cero y los fijos no se afectan. Si no digitas la facturación, la liquidación solo incluye los fijos.</p>';
+ h+='<section class="card"><h2>Participación variable de Horizonte</h2><p class="msg">Se calcula al final, cuando ya están liquidados los dos fijos. Con la facturación del mes se ubica el rango de la tabla; a la utilidad operacional se le restan los fijos (infraestructura y equipos), si así lo decides en el selector, y la utilidad a dividir se multiplica por el % del rango, hasta el tope. Si la utilidad a dividir es cero o negativa, la participación es cero y los fijos no se afectan. Si no digitas la facturación, la liquidación solo incluye los fijos.</p>';
  h+='<div class="pl"><label>Facturación HUV del mes ($ millones)<input type="number" min="0" step="any" id="p_fact" data-t="p" data-k="fact" value="'+(p.fact==null?'':p.fact)+'" placeholder="Ej.: 3083,3"></label>'
  +'<label>Utilidad operacional real ($ millones, opcional)<input type="number" step="any" id="p_ur" data-t="p" data-k="util_real" value="'+(p.util_real==null?'':p.util_real)+'" placeholder="Vacío = estimada con el margen"></label>'
+ +'<label>¿Restar los fijos de la utilidad operacional?<select id="p_resta"><option value="1"'+(p.resta!==false?' selected':'')+'>Sí, restar los fijos</option><option value="0"'+(p.resta===false?' selected':'')+'>No restar (pasa completa)</option></select></label>'
  +'<label>Tope de participación ($ millones)<input type="number" min="0" step="any" id="p_tope" data-t="p" data-k="tope" value="'+p.tope+'"></label></div>';
  h+='<div class="sc"><table class="t"><thead><tr><th class="l">Concepto</th><th class="l">Base</th><th>Valor</th></tr></thead><tbody id="par-calc"></tbody></table></div><div id="par-note"></div></section>';
  h+='<section class="card"><h2>Tabla de liquidación</h2><p class="msg">Rangos de facturación HUV (en $ millones) y % de reconocimiento sobre la utilidad a dividir. Por debajo del primer rango no hay participación.</p><div class="pl"><label>Facturación mínima del primer rango ($M)<input type="number" min="0" step="any" data-t="p" data-k="min" value="'+p.min+'"></label></div>';
@@ -332,7 +333,7 @@ function onEdit(el){var k=el.getAttribute('data-k');if(!k)return;var t=el.getAtt
  S.dirty=true;refresh()}
 document.addEventListener('input',function(e){var el=e.target;if(el.id==='qi'){S.q=el.value;updRows();return}if(el.id==='qe'){S.qq=el.value;updRows();return}
  if(el.id==='nm')return;if(el.getAttribute&&el.getAttribute('data-k')&&el.tagName!=='SELECT')onEdit(el)});
-document.addEventListener('change',function(e){var el=e.target;if(el.id==='si'){S.soloUso=el.checked;updRows();return}if(el.id==='se'){S.soloEq=el.checked;updRows();return}
+document.addEventListener('change',function(e){var el=e.target;if(el.id==='p_resta'){S.d.part.resta=el.value==='1';S.dirty=true;renderTop();renderRes();renderHoja();updPar();return}if(el.id==='si'){S.soloUso=el.checked;updRows();return}if(el.id==='se'){S.soloEq=el.checked;updRows();return}
  if(el.id==='nm'){cambiaMes(el.value);return}
  if(el.id==='fop'){abrir(el.files[0]);el.value='';return}
  if(el.tagName==='SELECT'&&el.getAttribute('data-k'))onEdit(el);
@@ -497,7 +498,7 @@ function descargarXlsx(){var d=S.d,l=d.liq,c=calc(),T=function(v,s){return{v:v,s
   [T('Facturación HUV del mes ($M)'),T(P.fM,3)],
   [T('Margen operacional promedio'),{f:'D'+(t0+n),v:P.margen,s:4}],
   [T('Utilidad operacional ($M)'+(P.real?' · valor real informado':'')),P.real?T(+p.util_real,3):{f:'B2*B3',v:P.uop/1e6,s:3}],
-  [T('(-) Reconocimientos fijos ($M)'),{f:'Resumen!B11/1000000',v:P.fijos/1e6,s:3}],
+  P.resta?[T('(-) Reconocimientos fijos ($M)'),{f:'Resumen!B11/1000000',v:P.fijos/1e6,s:3}]:[T('Reconocimientos fijos ($M) · no se restan por decisión'),T(0,3)],
   [T('Utilidad a dividir ($M)'),{f:'B4-B5',v:P.ud/1e6,s:3}],
   [T('% de participación según la tabla'),{f:'IF(B2<'+p.min+',0,'+nest+')',v:P.pct,s:4}],
   [T('Participación calculada ($M)'),{f:'MAX(0,B6)*B7',v:P.bruta/1e6,s:3}],
