@@ -103,6 +103,26 @@ ul.tight li{margin:3px 0}
 .view{display:none}.view.on{display:block}
 .footer{color:var(--muted);font-size:12px;margin-top:24px;text-align:center}
 .formula{font-family:Consolas,monospace;background:var(--bg2);padding:10px 12px;border-radius:10px;font-size:12.5px;overflow:auto}
+h2.sec{font-size:18px;color:var(--navy);margin:28px 0 4px}
+p.lead{margin:0 0 6px;color:var(--ink2);max-width:1000px}
+.tm-hero{background:linear-gradient(120deg,#0f5f73 0%,var(--teal) 100%);color:#fff;border-radius:var(--r);padding:20px 24px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+@media(max-width:900px){.tm-hero{grid-template-columns:1fr}}
+.verdict{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:14px 18px;min-width:250px;max-width:320px}
+.verdict .big{font-size:40px;font-weight:800;line-height:1.05}
+.verdict .lab{font-size:12.5px;opacity:.95}
+details.tparams>summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:15px}
+.pil{display:grid;grid-template-columns:minmax(200px,340px) minmax(0,1fr) 70px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pil .nm{font-weight:600}.pil .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px;line-height:1.35}
+.track{position:relative;height:22px;background:var(--bg2);border-radius:6px}
+.track .b{position:absolute;top:3px;height:16px;border-radius:4px;background:var(--tm)}
+.track .tgt{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad)}
+.pil .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.pil.tot .nm,.pil.tot .v{color:var(--navy);font-size:15.5px}.pil.tot .b{background:var(--navy)}
+@media(max-width:700px){.pil{grid-template-columns:1fr 60px}.pil .track{grid-column:1/-1;order:3}}
+tr.tot td{font-weight:700;border-top:2px solid var(--navy)}
+.pAlta{background:var(--good-bg);color:var(--good)}.pMedia{background:var(--warn-bg);color:var(--warn)}.pBaja{background:var(--bad-bg);color:var(--bad)}
+.card h3.mt{margin-top:16px}
+#t_fPk{min-width:0}
 body.gd-lock{visibility:hidden}
 .topbar .user{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
 .topbar .user[hidden]{display:none}
@@ -119,7 +139,8 @@ body.gd-lock{visibility:hidden}
   <a href="proyectos.html" title="Proyectos HUV"><img class="gd" src="assets/grisdata.png" alt="GrisData" onerror="this.outerHTML='<span class=brand-fallback>GrisData</span>'"></a>
   <div class="sp"></div>
   <nav class="tabs">
-    <button class="tab on" data-v="resumen">Resumen</button>
+    <button class="tab on" data-v="toumai">Toumai · Propuesta</button>
+    <button class="tab" data-v="resumen">Resumen comparativo</button>
     <button class="tab" data-v="comparativo">Comparativo por procedimiento</button>
     <button class="tab" data-v="modelo">Compra vs. cuentas en participación</button>
     <button class="tab" data-v="clinico">Concepto clínico</button>
@@ -138,7 +159,7 @@ body.gd-lock{visibility:hidden}
   </div>
 
   <!-- PARAMETROS -->
-  <div class="card mt">
+  <div class="card mt" id="gparams" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
       <div><h2>Supuestos del modelo</h2><p class="sub" style="margin:0">Todos los valores son editables y recalculan la página. Los valores de estancia son referenciales: reemplácelos por la tarifa contractual HUV.</p></div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
@@ -150,8 +171,97 @@ body.gd-lock{visibility:hidden}
     <div class="params mt" id="params"></div>
   </div>
 
+  <!-- TOUMAI · CUENTAS EN PARTICIPACION -->
+  <section class="view on" id="v-toumai">
+    <div class="tm-hero mt">
+      <div>
+        <h2 style="margin:0 0 6px;font-size:20px;color:#fff">Toumai en cuentas en participación: sustento del descuento a RP Medical</h2>
+        <p style="margin:0;opacity:.92;max-width:760px">RP Medical pone el robot y cobra al HUV un valor fijo en pesos por cirugía ($10,5 M, $12,5 M o $14,0 M, que incluye robot y consumibles). El HUV no adquiere el equipo. Sobre ese valor el HUV construye el paquete integral que vende a las EPS y asume todos los costos y riesgos de la prestación. Esta pestaña cuantifica esos costos y riesgos para sustentar el descuento.</p>
+      </div>
+      <div class="verdict"><div class="lab">Descuento que necesita el HUV para no perder</div><div class="big" id="t_big">—</div><div class="lab" id="t_bigTxt"></div></div>
+    </div>
+
+    <div class="grid g4 mt" id="t_kpis"></div>
+
+    <div class="card mt">
+      <details class="tparams" id="t_pdet">
+        <summary>Supuestos del ejercicio (editables)</summary>
+        <p class="sub" style="margin-top:8px">Los valores marcados como estimación deben reemplazarse por datos reales del HUV (glosa, cartera, costos del programa, volumen). Todo se recalcula al editar.</p>
+        <div class="params" id="t_params"></div>
+        <div style="margin-top:12px"><button class="btn" id="t_reset">Restablecer valores</button></div>
+      </details>
+    </div>
+
+    <h2 class="sec">1. Por qué el HUV necesita el descuento</h2>
+    <p class="lead">Cada componente se expresa como porcentaje del valor fijo que cobra RP Medical. Es lo que le cuesta al HUV cada cirugía robótica por encima de ese valor, menos lo que recupera con su margen. Si el resultado es positivo, el HUV pierde dinero en cada cirugía a menos que el valor fijo baje en esa proporción.</p>
+    <div class="card mt" id="t_pilares"></div>
+    <div class="grid g2 mt">
+      <div class="card" id="t_pilDet"></div>
+      <div class="card" id="t_sens"></div>
+    </div>
+
+    <h2 class="sec">2. Costos del programa para el HUV</h2>
+    <p class="lead">El robot llega sin inversión, pero el programa sí tiene costos fijos y costos por cirugía que asume el HUV y que el valor fijo de RP Medical no cubre.</p>
+    <div class="grid g2 mt">
+      <div class="card" id="t_fijos"></div>
+      <div class="card" id="t_eq"></div>
+    </div>
+
+    <h2 class="sec">3. Nueva oferta robótica del HUV con Toumai</h2>
+    <p class="lead">Paquete que el HUV presentaría a las EPS con el valor fijo de RP Medical ya descontado. Conserva las inclusiones y exclusiones del paquete HUV de referencia.</p>
+    <div class="card mt">
+      <div class="filters">
+        <div class="seg" id="t_scen"><button data-s="plena">Tarifa plena</button><button data-s="opt" class="on">Tarifa optimizada</button></div>
+        <select id="t_fPr"><option value="">Todas las prioridades</option><option>Alta</option><option>Media</option><option>Baja</option></select>
+        <select id="t_fEsp"><option value="">Todas las especialidades</option></select>
+        <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="t_fPk" checked> Solo con paquete HUV</label>
+        <button class="btn" id="t_copy">Copiar tabla</button>
+      </div>
+      <div class="tablewrap"><table id="t_tbl"><thead><tr>
+        <th>Procedimiento</th><th>Prioridad</th><th>Paquete HUV</th><th class="n">Tarifa HUV actual</th>
+        <th class="n">Valor fijo hoy</th><th class="n">Valor fijo −desc.</th><th class="n">Paquete robótico sin desc.</th><th class="n">Paquete robótico con desc.</th><th class="n">Δ vs HUV</th><th class="n">Ref. mercado</th><th class="n">vs mercado</th>
+      </tr></thead><tbody></tbody></table></div>
+      <p class="sub" style="margin-top:8px" id="t_ofNote"></p>
+    </div>
+
+    <h2 class="sec">4. Propuesta de negociación</h2>
+    <div class="grid g2 mt">
+      <div class="card">
+        <h3>Lo que el HUV pide</h3><ul class="tight" id="t_pide"></ul>
+        <h3 class="mt">Lo que el HUV puede ofrecer a cambio</h3><ul class="tight" id="t_ofrece"></ul>
+      </div>
+      <div class="card">
+        <h3>Cláusulas a revisar en el contrato de cuentas en participación</h3>
+        <ul class="tight">
+          <li><b>Naturaleza del contrato.</b> En las cuentas en participación (arts. 507 y siguientes del Código de Comercio) los partícipes comparten utilidades y pérdidas. Un valor fijo por cirugía deja en el HUV toda la glosa, la cartera que no se recupera y los costos del programa: o se comparte el riesgo, o se compensa con precio.</li>
+          <li><b>IVA.</b> Confirmar si el valor fijo se factura más IVA. Los servicios de salud están excluidos, así que el HUV no puede descontar ese IVA y se le vuelve costo. Pactar el valor con IVA incluido, si aplica.</li>
+          <li><b>Ajuste anual</b> del valor fijo limitado al IPC.</li>
+          <li><b>Plazo de pago a RP Medical</b> alineado con el recaudo de las EPS, o pago contra recaudo.</li>
+          <li><b>Glosas:</b> si la glosa se origina en el equipo o sus consumibles (falla, conversión, insumo no disponible), la asume RP Medical.</li>
+          <li><b>Disponibilidad del robot:</b> tiempo máximo de respuesta técnica, equipo de respaldo o compensación por cirugías canceladas; quién asume la conversión por falla del equipo.</li>
+          <li><b>Formación:</b> proctoría, simulador y certificación de cirujanos a cargo de RP Medical.</li>
+          <li><b>Registro sanitario INVIMA</b> vigente para cada indicación ofertada (en especial cabeza y cuello).</li>
+          <li><b>Salida:</b> permanencia mínima, terminación anticipada sin penalidad si las EPS no contratan, y propiedad de los datos clínicos.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card mt">
+      <h3>Metodología</h3>
+      <ul class="tight">
+        <li>Base: valor fijo promedio que cobra RP Medical en los 70 paquetes con equivalente HUV.</li>
+        <li><b>Glosa y cartera de difícil recaudo</b> se calculan sobre lo que el HUV factura a la EPS por el componente robótico (valor fijo × (1 + margen)), porque es esa factura la que se glosa o no se paga, mientras a RP Medical se le paga completo.</li>
+        <li><b>Costo financiero de la cartera:</b> (1 + tasa de oportunidad)<sup>(días de recaudo EPS − días de pago a RP Medical)/365</sup> − 1, sobre lo facturado.</li>
+        <li><b>Costos de operación por cirugía:</b> reprocesamiento y esterilización del instrumental robótico valorados con las tarifas de esterilización del portafolio HUV (peróxido de hidrógeno mediano $175.700; vapor grande $54.800), más energía y espacio de la sala.</li>
+        <li><b>Costos fijos del programa:</b> total anual ÷ cirugías robóticas al año.</li>
+        <li><b>Margen HUV:</b> lo que el HUV cobra a la EPS por encima del valor fijo. Se resta porque es lo que el HUV recupera.</li>
+        <li><b>Descuento de equilibrio</b> = 1 − [(1 + margen) × (1 − glosa − difícil recaudo − costo financiero) − (operación + costo fijo por cirugía) ÷ valor fijo]. Con ese descuento, cada cirugía deja contribución cero al HUV.</li>
+        <li>El ahorro de estancia de la vía robótica se traslada a la EPS (tarifa optimizada) para que la oferta sea competitiva; por eso no entra a financiar el descuento.</li>
+      </ul>
+    </div>
+  </section>
+
   <!-- RESUMEN -->
-  <section class="view on" id="v-resumen">
+  <section class="view" id="v-resumen">
     <div class="grid g4 mt" id="kpis"></div>
     <div class="grid g2 mt">
       <div class="card">
@@ -305,10 +415,170 @@ Tarifa robótica OPTIMIZADA = Tarifa plena − días de estancia ahorrados × va
 <div class="tt" id="tt"></div>
 
 <script>
+function initToumai(DATA){
+const ALTA=new Set(["Cistectomía radical", "Esofagectomía oncológica", "Esofagectomía torácica", "Gastrectomía subtotal oncológica", "Gastrectomía total oncológica", "Linfadenectomía retroperitoneal", "Lobectomía pulmonar", "Nefrectomía parcial", "Proctectomía con escisión total del mesorrecto", "Prostatectomía radical", "Resección abdominoperineal", "Resección anterior baja de recto", "Resección de masas mediastinales", "Resección de quistes mediastinales", "Resección de tumores neurogénicos del mediastino", "Resección rectosigmoidea", "Segmentectomía pulmonar", "Timectomía"]), BAJA=new Set(["Adenomectomía prostática simple", "Adrenalectomía", "Bypass gástrico de una anastomosis", "Bypass gástrico en Y de Roux", "Colecistectomía (Complejas)", "Decorticación pleural seleccionada", "Diverticulectomía vesical", "Gastrectomía vertical en manga", "Hemitiroidectomía por abordaje remoto", "Hernioplastia inguinal", "Histerectomía radical", "Reimplante ureteral", "Reparación de complicaciones de cirugía bariátrica", "Reparación de hernia incisional", "Reparación de hernia ventral", "Resección pulmonar en cuña", "Resección retroauricular de masas cervicales seleccionadas", "Tiroidectomía total por abordaje remoto"]);
+const D=DATA.rows.filter(r=>r.tm_fee).map(r=>{const h=r.huv?DATA.huv[r.huv]:null;return {esp:r.esp,proc:r.proc,fee:r.tm_fee,ref:r.ref,huv:r.huv,tipo:r.tipo,pkg:h?h.tarifa:null,pkgDesc:h?h.desc:'',los:r.los,pkg_los:r.pkg_los,pr:ALTA.has(r.proc)?'Alta':BAJA.has(r.proc)?'Baja':'Media'};});
+const DEF={desc:19,margen:10,glosa:3,noRecaudo:4,dso:180,dpo:60,tasaOp:12,esteril:406200,infra:100000,
+  fCoord:216000000,fForm:120000000,fAdec:60000000,fGest:60000000,fSeg:30000000,vol:200,
+  honor:2500000,sala:600000,piso:450000,ucin:1300000,uci:2400000,sust:5};
+const PD=[
+ ['grp','Negociación'],['desc','Descuento solicitado a RP Medical (%)'],['margen','Margen HUV sobre el valor fijo (%)','Lo que el HUV cobra a la EPS por encima del valor fijo'],
+ ['grp','Glosa y cartera (sobre lo facturado a la EPS)'],['glosa','Glosa definitiva (%)','Estimación: usar indicador HUV'],['noRecaudo','Cartera de difícil recaudo (%)','Estimación: usar provisión de cartera HUV'],
+ ['dso','Días promedio de recaudo EPS','Estimación: usar rotación de cartera HUV'],['dpo','Días de pago a RP Medical'],['tasaOp','Tasa de oportunidad (% E.A.)'],
+ ['grp','Costos de operación por cirugía ($)'],['esteril','Reprocesamiento y esterilización','2 peróxido mediano + 1 vapor grande (tarifas HUV)'],['infra','Energía, espacio y almacenamiento del robot'],
+ ['grp','Costos fijos anuales del programa (estimación)'],['fCoord','Coordinación: enfermera jefe e instrumentadora dedicadas'],['fForm','Formación y certificación de cirujanos'],['fAdec','Adecuación de sala (amortizada)','Eléctrica, UPS, red, climatización'],['fGest','Gestión comercial, auditoría y calidad'],['fSeg','Pólizas y otros'],
+ ['vol','Cirugías robóticas al año'],
+ ['grp','Construcción del paquete robótico'],['honor','Honorario cirujano de consola ($/cx)'],['sala','Derecho de sala adicional ($/cx)'],['sust','Insumos sustituidos (% del paquete)','Solo tarifa optimizada'],
+ ['piso','Día piso ($)','Estimación: usar tarifa HUV'],['ucin','Día UCI intermedia ($)'],['uci','Día UCI ($)']
+];
+let P={...DEF}; try{const s=JSON.parse(localStorage.getItem('huvTmCP')||'null'); if(s) P={...DEF,...s};}catch(e){}
+let SC='opt';
+const $=id=>document.getElementById(id);
+const fmt=v=>v==null||!isFinite(v)?'—':(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString('es-CO');
+const fM=v=>v==null||!isFinite(v)?'—':(v<0?'−$':'$')+(Math.abs(v)/1e6).toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1})+' M';
+const pc=(v,d=1)=>v==null||!isFinite(v)?'—':(v*100).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const sp=v=>v==null||!isFinite(v)?'—':(v>0?'+':'')+(v*100).toLocaleString('es-CO',{maximumFractionDigits:0})+'%';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const PK=D.filter(r=>r.pkg);
+const FIX=['fCoord','fForm','fAdec','fGest','fSeg'];
+const NAMES={fCoord:'Coordinación del programa (enfermera jefe e instrumentadora)',fForm:'Formación y certificación de cirujanos',fAdec:'Adecuación de sala (amortizada)',fGest:'Gestión comercial, auditoría y calidad',fSeg:'Pólizas y otros'};
+
+function drawP(){
+  $('t_params').innerHTML=PD.map(p=>p[0]==='grp'?`<div class="grp">${p[1]}</div>`:
+   `<label for="tp_${p[0]}">${p[1]}<input id="tp_${p[0]}" type="number" step="any" data-p="${p[0]}" value="${P[p[0]]}">${p[2]?`<span class="hint">${p[2]}</span>`:''}</label>`).join('');
+  $('t_params').querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{P[i.dataset.p]=parseFloat(i.value)||0;try{localStorage.setItem('huvTmCP',JSON.stringify(P));}catch(e){}renderT();}));
+}
+$('t_reset').onclick=()=>{P={...DEF};try{localStorage.removeItem('huvTmCP');}catch(e){}drawP();renderT();};
+
+const F=()=>FIX.reduce((s,k)=>s+ +P[k],0);
+const fin=()=>Math.pow(1+P.tasaOp/100,Math.max(0,P.dso-P.dpo)/365)-1;
+const op=()=>+P.esteril + +P.infra;
+const avgFee=()=>mean(PK.map(r=>r.fee));
+function comps(fee,vol){
+  const m=P.margen/100;
+  const c={glosa:(1+m)*P.glosa/100, recaudo:(1+m)*P.noRecaudo/100, fin:(1+m)*fin(), op:op()/fee, fijo:F()/(vol*fee), margen:-m};
+  c.tot=c.glosa+c.recaudo+c.fin+c.op+c.fijo+c.margen; return c;
+}
+// contribución del componente robótico por cirugía (precio a la EPS no cambia con el descuento)
+function contrib(fee,d,vol){const R=fee*(1+P.margen/100); return R*(1-P.glosa/100-P.noRecaudo/100-fin())-fee*(1-d)-op()-F()/vol;}
+function paquete(r){
+  if(!r.pkg) return null;
+  const rates=[P.piso,P.ucin,P.uci]; let extra=0,ah=0;
+  for(let i=0;i<3;i++){ if(r.pkg_los[i]>0){const x=r.los[i]-r.pkg_los[i]; if(x>0)extra+=x*rates[i]; else ah+=-x*rates[i];} }
+  const plena=r.pkg+r.fee*(1+P.margen/100)+ +P.honor + +P.sala+extra;
+  return SC==='plena'?plena:plena-ah-r.pkg*P.sust/100;
+}
+
+function renderT(){
+  const fee=avgFee(), V=P.vol, c=comps(fee,V), d=P.desc/100;
+  $('t_big').textContent=pc(Math.max(0,c.tot));
+  $('t_bigTxt').innerHTML=(c.tot>=0.22?`Sustenta el 22% planteado y el ${pc(d,0)} que se va a solicitar. `:`No alcanza a sustentar el 22% (faltan ${pc(0.22-c.tot)}). `)+(c.tot>=d?`Con el ${pc(d,0)} el HUV todavía asume ${pc(c.tot-d)}.`:`El ${pc(d,0)} supera en ${pc(d-c.tot)} el equilibrio.`);
+  const c0=contrib(fee,0,V), c1=contrib(fee,d,V), Fa=F();
+  $('t_kpis').innerHTML=`
+   <div class="card kpi"><div class="lab">Valor fijo promedio RP Medical</div><div class="val">${fM(fee)} → ${fM(fee*(1-d))}</div><div class="det">Con el ${pc(d,0)} de descuento: ${fM(fee*d)} menos por cirugía</div></div>
+   <div class="card kpi"><div class="lab">Resultado del HUV por cirugía robótica</div><div class="val"><span style="color:${c0<0?'var(--bad)':'var(--good)'}">${fM(c0)}</span> → <span style="color:${c1<0?'var(--bad)':'var(--good)'}">${fM(c1)}</span></div><div class="det">Sin descuento → con descuento, a ${V} cirugías al año</div></div>
+   <div class="card kpi"><div class="lab">Resultado anual del programa</div><div class="val"><span style="color:${c0<0?'var(--bad)':'var(--good)'}">${fM(c0*V)}</span> → <span style="color:${c1<0?'var(--bad)':'var(--good)'}">${fM(c1*V)}</span></div><div class="det">Después de ${fM(Fa)} de costos fijos</div></div>
+   <div class="card kpi"><div class="lab">Oferta robótica HUV</div><div class="val">${PK.length} paquetes</div><div class="det">${PK.filter(r=>r.pr==='Alta').length} de prioridad alta · ${D.length-PK.length} procedimientos por paquetizar</div></div>`;
+
+  // pilares
+  const items=[
+    ['Glosa definitiva',`${P.glosa}% de lo facturado a la EPS por el componente robótico. A RP Medical se le paga completo.`,c.glosa,'+'],
+    ['Cartera de difícil recaudo',`${P.noRecaudo}% de lo facturado que no se recupera (EPS intervenidas o liquidadas).`,c.recaudo,'+'],
+    ['Costo financiero de la cartera',`El HUV paga a RP Medical a ${P.dpo} días y recauda a ${P.dso}: financia ${Math.max(0,P.dso-P.dpo)} días al ${P.tasaOp}% E.A.`,c.fin,'+'],
+    ['Costos de operación por cirugía',`Esterilización del instrumental, energía y espacio: ${fmt(op())} por cirugía.`,c.op,'+'],
+    ['Costos fijos del programa',`${fM(Fa)} al año repartidos en ${V} cirugías: ${fmt(Fa/V)} por cirugía.`,c.fijo,'+'],
+    ['Menos: margen del HUV',`Lo que el HUV cobra a la EPS por encima del valor fijo (${P.margen}%).`,c.margen,'−']];
+  const mx=Math.max(c.tot,d,...items.map(x=>Math.abs(x[2])))*1.15;
+  const row=(n,s,v,cls='')=>`<div class="pil ${cls}"><div class="nm">${n}<small>${s}</small></div><div class="track"><div class="b" style="left:0;width:${Math.max(0.5,Math.abs(v)/mx*100)}%;${v<0?'background:var(--muted)':''}"></div><div class="tgt" style="left:${d/mx*100}%"></div></div><div class="v">${v<0?'−':''}${pc(Math.abs(v))}</div></div>`;
+  $('t_pilares').innerHTML=`<h3>Costo que asume el HUV por cirugía, como % del valor fijo de RP Medical</h3>
+    ${items.map(x=>row(x[0],x[1],x[2])).join('')}
+    ${row('Descuento de equilibrio','Suma: lo que debe bajar el valor fijo para que el HUV no pierda',c.tot,'tot')}
+    <div class="legend"><span><span class="dot" style="background:var(--tm)"></span>Costo o riesgo que asume el HUV</span><span><span class="dot" style="background:var(--muted)"></span>Lo que el HUV recupera</span><span><span class="dot" style="background:var(--bad);width:3px"></span>Descuento solicitado: ${pc(d,0)}</span></div>`;
+  const gr=c.glosa+c.recaudo+c.fin;
+  $('t_pilDet').innerHTML=`<h3>Cómo leerlo</h3><ul class="tight">
+    <li><b>Glosa, cartera de difícil recaudo y costo financiero suman ${pc(gr)}.</b> Son riesgos de la facturación a la EPS. En una cuenta en participación deberían compartirse; con valor fijo por cirugía, RP Medical cobra completo y a ${P.dpo} días, y el HUV absorbe ${fmt(fee*gr)} por cirugía.</li>
+    <li><b>Los costos del HUV suman ${pc(c.op+c.fijo)}.</b> El valor fijo paga el robot y sus consumibles, pero la sala, el personal dedicado, la esterilización, la formación y la gestión los pone el HUV: ${fmt(fee*(c.op+c.fijo))} por cirugía a ${V} cirugías al año.</li>
+    <li><b>El margen de ${P.margen}%</b> que el HUV agrega sobre el valor fijo recupera ${fmt(fee*P.margen/100)} por cirugía, que no alcanza a cubrir lo anterior.</li>
+    <li><b>Resultado:</b> para que el programa no le cueste al HUV, el valor fijo debe bajar ${pc(c.tot)}${c.tot>=0.22?', por encima del 22% planteado: ese porcentaje queda sustentado solo con glosa, cartera y costos':''}. Pedir ${pc(d,0)} deja todavía ${c.tot>d?`${pc(c.tot-d)} a cargo del HUV, que se cubre con mayor volumen`:'un margen positivo'}.</li></ul>`;
+  const vols=[100,150,200,250,300], ms=[5,10,15,20];
+  const keep=P.margen;
+  const tab=vols.map(v=>`<tr${v===+V?' style="background:#eaf4f3"':''}><td class="n">${v}</td>${ms.map(m=>{P.margen=m;const t=comps(fee,v).tot;P.margen=keep;return `<td class="n" style="${t>d?'color:var(--bad);font-weight:600':''}">${pc(Math.max(0,t),0)}</td>`;}).join('')}</tr>`).join('');
+  P.margen=keep;
+  $('t_sens').innerHTML=`<h3>Descuento de equilibrio según volumen y margen</h3>
+    <p class="sub">En rojo, los casos en que el ${pc(d,0)} solicitado no alcanza para que el HUV cubra sus costos.</p>
+    <table><thead><tr><th class="n">Cirugías/año</th>${ms.map(m=>`<th class="n">Margen ${m}%</th>`).join('')}</tr></thead><tbody>${tab}</tbody></table>
+    <p class="sub" style="margin-top:10px">Con el ${pc(d,0)} el HUV cubre sus costos desde <b>${(()=>{const R=fee*(1+P.margen/100);const u=R*(1-P.glosa/100-P.noRecaudo/100-fin())-fee*(1-d)-op();return u>0?Math.ceil(Fa/u)+' cirugías al año':'ningún volumen'})()}</b>.</p>`;
+
+  // costos fijos y equilibrio
+  $('t_fijos').innerHTML=`<h3>Costos fijos anuales del programa (estimación)</h3><table><tbody>${FIX.map(k=>`<tr><td>${NAMES[k]}</td><td class="n">${fmt(P[k])}</td></tr>`).join('')}<tr class="tot"><td>Total anual</td><td class="n">${fmt(Fa)}</td></tr><tr><td>Por cirugía, con ${V} cirugías al año</td><td class="n">${fmt(Fa/V)}</td></tr></tbody></table>
+    <h3 class="mt">Costos por cirugía que asume el HUV</h3><table><tbody>
+    <tr><td>Reprocesamiento y esterilización del instrumental</td><td class="n">${fmt(P.esteril)}</td></tr>
+    <tr><td>Energía, espacio y almacenamiento del robot</td><td class="n">${fmt(P.infra)}</td></tr>
+    <tr><td>Glosa + cartera de difícil recaudo + costo financiero (sobre ${fM(fee*(1+P.margen/100))} facturados)</td><td class="n">${fmt(fee*gr)}</td></tr>
+    <tr class="tot"><td>Total por cirugía, sin costos fijos</td><td class="n">${fmt(op()+fee*gr)}</td></tr></tbody></table>`;
+  const R=fee*(1+P.margen/100);
+  const col=(dd)=>{const pago=fee*(1-dd),rec=R*(1-P.glosa/100-P.noRecaudo/100),fc=R*fin(),cc=rec-fc-pago-op()-Fa/V;return {pago,rec,fc,cc};};
+  const a=col(0),b=col(d),e=col(Math.max(0,c.tot));
+  $('t_eq').innerHTML=`<h3>Estado de resultados por cirugía (componente robótico)</h3>
+    <p class="sub">Promedio de los ${PK.length} paquetes. El precio a la EPS no cambia: el descuento mejora el resultado del HUV.</p>
+    <table><thead><tr><th></th><th class="n">Sin descuento</th><th class="n">Con ${pc(d,0)}</th><th class="n">Equilibrio ${pc(Math.max(0,c.tot),0)}</th></tr></thead><tbody>
+    <tr><td>Facturado a la EPS (valor fijo + margen)</td><td class="n">${fmt(R)}</td><td class="n">${fmt(R)}</td><td class="n">${fmt(R)}</td></tr>
+    <tr><td>− Glosa y cartera de difícil recaudo</td><td class="n">${fmt(-(R-a.rec))}</td><td class="n">${fmt(-(R-b.rec))}</td><td class="n">${fmt(-(R-e.rec))}</td></tr>
+    <tr><td>− Costo financiero de la cartera</td><td class="n">${fmt(-a.fc)}</td><td class="n">${fmt(-b.fc)}</td><td class="n">${fmt(-e.fc)}</td></tr>
+    <tr><td>− Pago a RP Medical</td><td class="n">${fmt(-a.pago)}</td><td class="n">${fmt(-b.pago)}</td><td class="n">${fmt(-e.pago)}</td></tr>
+    <tr><td>− Operación por cirugía</td><td class="n">${fmt(-op())}</td><td class="n">${fmt(-op())}</td><td class="n">${fmt(-op())}</td></tr>
+    <tr><td>− Costos fijos por cirugía</td><td class="n">${fmt(-Fa/V)}</td><td class="n">${fmt(-Fa/V)}</td><td class="n">${fmt(-Fa/V)}</td></tr>
+    <tr class="tot"><td>Resultado por cirugía</td><td class="n ${a.cc<0?'up':'down'}">${fmt(a.cc)}</td><td class="n ${b.cc<0?'up':'down'}">${fmt(b.cc)}</td><td class="n">${fmt(e.cc)}</td></tr>
+    <tr class="tot"><td>Resultado anual (${V} cirugías)</td><td class="n ${a.cc<0?'up':'down'}">${fM(a.cc*V)}</td><td class="n ${b.cc<0?'up':'down'}">${fM(b.cc*V)}</td><td class="n">${fM(e.cc*V)}</td></tr>
+    </tbody></table>
+    <div class="${a.cc<0?'warnbox':'note'} mt">${a.cc<0?`Con el valor fijo actual, cada cirugía robótica le cuesta al HUV ${fmt(-a.cc)}: el HUV pondría sala, personal y riesgo de cartera, y RP Medical cobraría completo.`:'Con el valor fijo actual el programa cubre sus costos.'}</div>`;
+
+  renderOf();
+  $('t_pide').innerHTML=`<li><b>${pc(d,0)} de descuento</b> sobre el valor fijo de todos los paquetes: ${fM(14e6*(1-d))}, ${fM(12.5e6*(1-d))} y ${fM(10.5e6*(1-d))} en lugar de $14,0 M, $12,5 M y $10,5 M.</li>
+    <li>Sustento: el HUV necesita ${pc(c.tot)} solo para no perder: glosa ${pc(c.glosa)}, cartera de difícil recaudo ${pc(c.recaudo)}, costo financiero ${pc(c.fin)}, operación ${pc(c.op)} y costos fijos ${pc(c.fijo)}, menos el margen HUV ${pc(-c.margen)}.</li>
+    <li>Si RP Medical no acepta el descuento completo: que asuma su parte de la glosa y la cartera no recuperada (${pc(c.glosa+c.recaudo)}), como corresponde a una cuenta en participación, o que cobre contra recaudo (elimina el costo financiero, ${pc(c.fin)}).</li>`;
+  $('t_ofrece').innerHTML=`<li>Volumen mínimo anual de ${V} cirugías, con el descuento completo condicionado a cumplirlo.</li>
+    <li>Escalonamiento: un descuento menor si el volumen real queda por debajo de la meta.</li>
+    <li>Exclusividad de plataforma robótica de tejidos blandos durante el contrato.</li>
+    <li>El HUV como centro de referencia y formación de Toumai en el suroccidente.</li>`;
+}
+
+const sel=$('t_fEsp'); [...new Set(D.map(r=>r.esp))].forEach(e=>sel.insertAdjacentHTML('beforeend',`<option>${esc(e)}</option>`));
+['t_fPr','t_fEsp','t_fPk'].forEach(id=>$(id).addEventListener('input',renderOf));
+document.querySelectorAll('#t_scen button').forEach(b=>b.onclick=()=>{SC=b.dataset.s;document.querySelectorAll('#t_scen button').forEach(x=>x.classList.toggle('on',x===b));renderOf();});
+function rowsOf(){
+  const pr=$('t_fPr').value,e=sel.value,pk=$('t_fPk').checked,ord={Alta:0,Media:1,Baja:2},d=P.desc/100;
+  return D.filter(r=>(!pr||r.pr===pr)&&(!e||r.esp===e)&&(!pk||r.pkg)).map(r=>{const t=paquete(r);
+    return {r,t,dv:r.pkg&&t?t/r.pkg-1:null,dm:r.ref&&t?t/r.ref-1:null,c0:r.pkg?contrib(r.fee,0,P.vol):null,c1:r.pkg?contrib(r.fee,d,P.vol):null};})
+    .sort((a,b)=>ord[a.r.pr]-ord[b.r.pr]||(a.dv??9)-(b.dv??9));
+}
+function renderOf(){
+  const d=P.desc/100, xs=rowsOf();
+  $('t_tbl').querySelector('thead tr').innerHTML=`<th>Procedimiento</th><th>Prioridad</th><th>Paquete HUV</th><th class="n">Tarifa HUV actual</th><th class="n">Valor fijo hoy</th><th class="n">Valor fijo −${pc(d,0)}</th><th class="n">Paquete robótico</th><th class="n">Δ vs HUV</th><th class="n">Ref. mercado</th><th class="n">vs mercado</th><th class="n">Resultado HUV/cx sin desc.</th><th class="n">con desc.</th>`;
+  $('t_tbl').querySelector('tbody').innerHTML=xs.map(({r,t,dv,dm,c0,c1})=>`<tr style="cursor:default">
+    <td><b>${esc(r.proc)}</b><div class="esp">${esc(r.esp)}</div></td><td><span class="pill p${r.pr}">${r.pr}</span></td>
+    <td>${r.pkg?`<b title="${esc(r.pkgDesc)}">${r.huv}</b>${r.tipo==='A'?' <span class="esp">aprox.</span>':''}`:'<span class="esp">Por construir</span>'}</td>
+    <td class="n">${fmt(r.pkg)}</td><td class="n">${fmt(r.fee)}</td><td class="n">${fmt(r.fee*(1-d))}</td>
+    <td class="n"><b>${fmt(t)}</b></td><td class="n ${dv>0?'up':'down'}">${sp(dv)}</td><td class="n">${fmt(r.ref)}</td><td class="n ${dm>0?'up':'down'}">${sp(dm)}</td>
+    <td class="n ${c0<0?'up':'down'}">${fmt(c0)}</td><td class="n ${c1<0?'up':'down'}">${fmt(c1)}</td></tr>`).join('');
+  $('t_ofNote').textContent=`${xs.length} procedimientos. Paquete ${SC==='plena'?'pleno':'optimizado (traslada a la EPS el ahorro de estancia e insumos)'}: valor fijo × (1 + margen ${P.margen}%) + honorario de consola + sala adicional sobre el paquete HUV. El precio a la EPS es el mismo con o sin descuento; el descuento se refleja en el resultado del HUV. Prioridad según el concepto clínico.`;
+}
+$('t_copy').onclick=()=>{
+  const d=P.desc/100, L=[['Procedimiento','Especialidad','Prioridad','Cod HUV','Tarifa HUV','Valor fijo hoy','Valor fijo con descuento','Paquete robótico','Ref. mercado','Resultado HUV sin desc.','Resultado HUV con desc.'].join('\t')];
+  rowsOf().forEach(({r,t,c0,c1})=>L.push([r.proc,r.esp,r.pr,r.huv||'',r.pkg||'',r.fee,Math.round(r.fee*(1-d)),t?Math.round(t):'',r.ref||'',c0==null?'':Math.round(c0),c1==null?'':Math.round(c1)].join('\t')));
+  navigator.clipboard.writeText(L.join('\n')).then(()=>{$('t_copy').textContent='Copiada ✓';setTimeout(()=>$('t_copy').textContent='Copiar tabla',1500);}).catch(()=>{$('t_copy').textContent='No se pudo copiar';});
+};
+drawP(); renderT();
+}
+</script>
+
+<script>
 let DATA;
 (async()=>{
 const u=await GD.guard('robotica'); if(!u) return;
 try{ DATA=await GD.data('robotica-huv'); }catch(e){ document.getElementById('gd-load').innerHTML='No se pudieron cargar los datos del análisis. Recargue la página o inicie sesión de nuevo.'; return; }
+try{ initToumai(DATA); }catch(e){ console.error('Toumai',e); }
 const DEF = {trm:3309.55, iva:0, margen:10, honor:2500000, sala:600000, piso:450000, ucin:1300000, uci:2400000, sust:5,
   dvPrecio:2500000, dvVida:7, dvVol:200, dvMant:8, dvWacc:10, dvCP:0};
 const PDEF = [
@@ -368,7 +638,7 @@ function drawParams(){
 function save(){ try{localStorage.setItem('huvRobotP',JSON.stringify(P));}catch(e){} }
 document.getElementById('reset').onclick=()=>{P={...DEF};save();drawParams();render();};
 document.querySelectorAll('#scen button').forEach(b=>b.onclick=()=>{SCEN=b.dataset.s;document.querySelectorAll('#scen button').forEach(x=>x.classList.toggle('on',x===b));render();});
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.v));render();});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.v));document.getElementById('gparams').style.display=t.dataset.v==='toumai'?'none':'';render();});
 
 /* ---------- tooltip ---------- */
 const TT=document.getElementById('tt');
